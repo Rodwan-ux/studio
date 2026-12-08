@@ -30,7 +30,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hover)}tr.sel td{back
 .who b{font-weight:600}.who .nm{color:var(--cyan);white-space:nowrap}
 .sev-BLOCKER{color:var(--blood)}.sev-CRITICAL{color:var(--red)}.sev-MAJOR{color:var(--amber)}.sev-MINOR{color:var(--dim)}
 .st-NEW{color:var(--beige)}.st-CONFIRMED{color:var(--cyan)}.st-IN_PROGRESS{color:var(--violet)}.st-FIXED{color:var(--green)}
-.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media (max-width:620px){.board{grid-template-columns:1fr}}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.board.two{grid-template-columns:repeat(2,minmax(0,1fr))}@media (max-width:620px){.board{grid-template-columns:1fr}}
 .col{background:var(--bg);border:2px solid var(--line);padding:6px;display:grid;gap:6px;align-content:start;min-width:0}
 .col h3{display:flex;justify-content:space-between}
 .card{background:var(--panel);border:2px solid var(--line);border-left:3px solid var(--line);padding:6px 8px;display:grid;gap:3px;cursor:pointer;min-width:0}
@@ -113,7 +113,7 @@ details.fold>summary::before{content:"+";color:var(--dim);width:10px}details.fol
 .dc-main .ql-editor h1{font-size:2em;counter-reset:dch2;counter-increment:dch1}.dc-main .ql-editor h1::before{content:counter(dch1) "  ";color:var(--rose)}
 .dc-main .ql-editor h2{font-size:1.5em;margin-top:.8em;counter-reset:dch3;counter-increment:dch2}.dc-main .ql-editor h2::before{content:counter(dch1) "." counter(dch2) "  ";color:var(--rose)}
 .dc-main .ql-editor h3{font-size:1.2em;margin-top:.6em;counter-increment:dch3}.dc-main .ql-editor h3::before{content:counter(dch1) "." counter(dch2) "." counter(dch3) "  ";color:var(--rose)}
-.dc-main .ql-editor blockquote{border-left:4px solid var(--plum);padding-left:10px;color:var(--dim)}
+.dc-main .ql-editor blockquote{border-left:4px solid var(--plum);padding-left:10px;color:var(--dim)}.dc-main .ql-editor img{image-rendering:pixelated;vertical-align:middle;margin:0 2px}
 .dc-main .ql-editor a{color:var(--cyan)}.dc-main .ql-snow .ql-tooltip{background:var(--panel);color:var(--fg);border-color:var(--line);box-shadow:none}
 </style><script src="desktop.js"></script>
 </head><body><div id="mx-tip" hidden></div><div class="wrap">
@@ -122,7 +122,7 @@ details.fold>summary::before{content:"+";color:var(--dim);width:10px}details.fol
 <div class="viewbar" id="viewbar" hidden>VIEWING AS <b id="viewbar-cat"></b><span class="muted">what this category sees; status changes are off</span><span class="spacer"></span><button id="viewbar-back">Back to owner</button></div>
 <div class="panel" id="key-box" hidden><div class="bar"><label for="key-in">Your key</label><input id="key-in" autocomplete="off" style="flex:1;min-width:220px" placeholder="KEY FROM THE PERSON WHO INVITED YOU"><button id="key-go">Open</button></div></div>
 <nav id="tabs">
-<button data-tab="changelog" aria-selected="false" hidden>CHANGELOG</button><button data-tab="players" aria-selected="false" hidden>PLAYERS</button><button data-tab="play" aria-selected="false" hidden disabled>PLAY</button><button data-tab="bugs" aria-selected="false" hidden>BUGS</button><button data-tab="tasks" aria-selected="false" hidden>TASKS</button>
+<button data-tab="changelog" aria-selected="false" hidden>CHANGELOG</button><button data-tab="players" aria-selected="false" hidden>PLAYERS</button><button data-tab="play" aria-selected="false" hidden disabled>PLAY</button><button data-tab="bugs" aria-selected="false" hidden>BUGS</button><button data-tab="conclusions" aria-selected="false" hidden>CONCLUSIONS</button><button data-tab="tasks" aria-selected="false" hidden>TASKS</button>
 <button data-tab="people" aria-selected="false" hidden>PEOPLE</button><button data-tab="community" aria-selected="false" hidden>COMMUNITY</button>
 <button data-tab="collaborate" aria-selected="false" hidden>COLLABORATE</button></nav>
 
@@ -134,6 +134,13 @@ details.fold>summary::before{content:"+";color:var(--dim);width:10px}details.fol
 <div id="b-msg" class="msg" hidden></div><div class="detail" id="b-detail" hidden></div><div class="board" id="b-board"></div>
 <div id="eb-box" hidden><div class="bar"><input id="eb-q" type="search" placeholder="SEARCH NUMBER OR TEXT..." style="flex:1;min-width:200px"><label for="eb-st">Status</label><select id="eb-st"><option value="">ALL</option><option>TO DO</option><option>DONE</option><option>CONFIRMED</option></select><span class="muted" id="eb-n"></span></div>
 <div id="eb-msg" class="msg" hidden></div><div class="scroll"><table id="eb-t"></table></div></div></div>
+</section>
+
+<section class="panel" data-pane="conclusions" hidden>
+<div class="bar"><input id="cn-q" type="search" placeholder="SEARCH TICKET, AREA OR SOURCE..." style="flex:1;min-width:200px">
+<label for="cn-src">Source</label><select id="cn-src"><option value="">ALL</option><option>REPORTED</option><option>TELEMETRY</option></select>
+<label for="cn-area">Area</label><select id="cn-area"></select></div>
+<div id="cn-msg" class="msg" hidden></div><div class="detail" id="cn-detail" hidden></div><div class="board two" id="cn-board"></div>
 </section>
 
 <section class="panel" data-pane="tasks" hidden>
@@ -353,10 +360,10 @@ function showTel(t) { if ((t === "feedback" || t === "runs") && !owner()) t = "s
 $("tel-tabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-t]"); if (b) { showTel(b.dataset.t); logUse("PLAYERS / " + b.textContent); } });
 
 var EAGER = ["changelog", "tasks", "activity", "bugs", "codes", "events", "people", "team"];
-var LAZY = { people: ["panel", "packages"], players: ["feedback", "playstats"], changelog: ["playstats"], calendar: ["calendar", "schedule"], files: ["files"], community: ["players", "youtube"], play: ["playstats"], docs: ["docs"], backup: ["backups"], bugs: ["engine"] };
+var LAZY = { people: ["panel", "packages"], players: ["feedback", "playstats"], changelog: ["playstats"], calendar: ["calendar", "schedule"], files: ["files"], community: ["players", "youtube"], play: ["playstats"], docs: ["docs"], backup: ["backups"], bugs: ["engine"], conclusions: ["conclusions"] };
 var PART_LABEL = { changelog: "Reading the ship's log", tasks: "Sorting the orders", activity: "Counting the days at the forge", bugs: "Hunting bugs",
   codes: "Checking the passwords at the gate", events: "Unrolling the battle chronicles", people: "Counting the crew", team: "Calling the council",
-  feedback: "Opening the letters", panel: "Reading the visitors' book", calendar: "Asking the oracle", schedule: "Reading the plan", files: "Loading the cargo", players: "Listening to the crowd on X", youtube: "Reading the comments under the videos", backups: "Counting the copies in the vaults", docs: "Unrolling the scrolls", packages: "Opening the shares", engine: "Sorting the engine's orders" };
+  feedback: "Opening the letters", panel: "Reading the visitors' book", calendar: "Asking the oracle", schedule: "Reading the plan", files: "Loading the cargo", players: "Listening to the crowd on X", youtube: "Reading the comments under the videos", backups: "Counting the copies in the vaults", conclusions: "Drawing the conclusions", docs: "Unrolling the scrolls", packages: "Opening the shares", engine: "Sorting the engine's orders" };
 var loadGen = 0, asked = {}, got = {}, partMs = {}, ldParts = [];
 
 (function () {
@@ -457,6 +464,7 @@ function render() {
   if (allowed("files") && (got.files || D.files)) renderFiles();
   if (allowed("docs") && (got.docs || D.docs)) renderDocs();
   if (allowed("backup") && (got.backups || D.backups)) renderBackups();
+  if (allowed("conclusions") && (got.conclusions || D.conclusions)) renderConclusions();
 }
 
 var SEV = ["BLOCKER", "CRITICAL", "MAJOR", "MINOR"];
@@ -544,6 +552,57 @@ function moveBug(id, st) {
   });
 }
 ["b-q", "b-sev", "b-type", "b-who", "b-mine"].forEach(function (id) { $(id).addEventListener("input", renderBugs); });
+
+var pickedCn = "";
+function cnRows() { return (Array.isArray(D.conclusions) ? D.conclusions : []).map(function (r) { r.STATUS = r.STATUS || "TO DO"; return r; }); }
+function cnCard(r) {
+  return "<div class='card" + (r.ID === pickedCn ? " on" : "") + "' data-cn='" + esc(r.ID) + "' draggable='true' style='border-left-color:" + (r.SOURCE === "TELEMETRY" ? "var(--cyan)" : "var(--amber)") + "'>" +
+    "<div class='t'><b>" + esc(r.ID) + "</b><span class='muted'>" + esc(r.SOURCE) + "</span><span class='muted'>" + esc(r.AREA) + "</span><span class='muted'>" + (r.SOURCES || []).length + " SOURCES</span></div>" +
+    "<div class='d'>" + esc(r.TITLE) + "</div></div>";
+}
+function cnSource(x) {
+  var lab = esc(x.label || "");
+  if (x.kind === "BUG") return "<div><a href='#' data-cnbug='" + esc(x.ref) + "'>BUG " + esc(String(x.ref).slice(0, 4)) + "</a> " + lab + "</div>";
+  if (x.kind === "MAIL" && x.url) return "<div><a href='" + esc(x.url) + "' target='_blank' rel='noopener'>MAIL</a> " + lab + "</div>";
+  return "<div><span class='muted'>" + esc(x.kind) + "</span> " + lab + "</div>";
+}
+function renderConclusions() {
+  var msg = $("cn-msg");
+  if (D.errors && D.errors.conclusions) { msg.hidden = false; msg.className = "msg err"; msg.textContent = "CONCLUSIONS did not load: " + D.errors.conclusions; return; }
+  msg.hidden = true;
+  var rows = cnRows(), a = $("cn-area"), v = a.value;
+  a.innerHTML = "<option value=''>ALL</option>" + Array.from(new Set(rows.map(function (r) { return r.AREA; }).filter(Boolean))).sort().map(function (x) { return "<option>" + esc(x) + "</option>"; }).join("");
+  a.value = v;
+  var q = $("cn-q").value.trim().toLowerCase();
+  var list = rows.filter(function (r) { return (!$("cn-src").value || r.SOURCE === $("cn-src").value) && (!a.value || r.AREA === a.value) &&
+    (!q || JSON.stringify(r).toLowerCase().indexOf(q) >= 0); });
+  $("cn-board").innerHTML = ["TO DO", "DONE"].map(function (c) { var l = list.filter(function (r) { return r.STATUS === c; });
+    return "<div class='col' data-col='" + c + "'><h3><span class='" + (c === "DONE" ? "st-FIXED" : "st-NEW") + "'>" + c + "</span><span>" + l.length + "</span></h3>" + (l.map(cnCard).join("") || "<div class='muted'>-</div>") + "</div>"; }).join("");
+  var r = rows.filter(function (x) { return x.ID === pickedCn; })[0], box = $("cn-detail");
+  box.hidden = !r;
+  if (r) box.innerHTML = "<div class='bar'><b>" + esc(r.ID) + "</b><span class='muted'>" + esc(r.STATUS) + "</span><span class='muted'>" + esc(r.SOURCE) + "</span><span class='muted'>" + esc(r.AREA) + "</span><span class='spacer'></span>" +
+    ["TO DO", "DONE"].map(function (s) { return "<button data-cnset='" + s + "'>" + s + "</button>"; }).join("") + "<button id='cn-x'>Close</button></div>" +
+    "<div><b>" + esc(r.TITLE) + "</b></div><div>" + esc(r.TEXT) + "</div><h3>Sources</h3>" + (r.SOURCES || []).map(cnSource).join("");
+}
+function moveCn(id, st) {
+  var r = cnRows().filter(function (x) { return x.ID === id; })[0];
+  if (!r || r.STATUS === st) return;
+  var old = r.STATUS; r.STATUS = st; renderConclusions();
+  apiPost({ action: "conclusion_set", k: KEY, id: id, status: st }).catch(function (err) { r.STATUS = old; renderConclusions(); $("status").textContent = "Ticket " + id + " not moved: " + (err && err.message || err); });
+}
+$("cn-board").addEventListener("click", function (e) { var c = e.target.closest("[data-cn]"); if (!c) return; pickedCn = pickedCn === c.dataset.cn ? "" : c.dataset.cn; renderConclusions(); if (pickedCn) $("cn-detail").scrollIntoView({ block: "nearest" }); });
+$("cn-detail").addEventListener("click", function (e) {
+  if (e.target.id === "cn-x") { pickedCn = ""; renderConclusions(); return; }
+  if (e.target.dataset.cnset) { moveCn(pickedCn, e.target.dataset.cnset); return; }
+  var b = e.target.closest("[data-cnbug]"); if (!b) return;
+  e.preventDefault(); var id = b.dataset.cnbug, full = bugRows().filter(function (x) { return x.ID.indexOf(id) === 0; })[0];
+  pickedBug = full ? full.ID : ""; showTab("bugs"); renderBugs(); if (pickedBug) $("b-detail").scrollIntoView({ block: "nearest" });
+});
+var cnDrag = "";
+$("cn-board").addEventListener("dragstart", function (e) { var c = e.target.closest("[data-cn]"); if (!c) return; cnDrag = c.dataset.cn; try { e.dataTransfer.setData("text/plain", cnDrag); } catch (err) {} });
+$("cn-board").addEventListener("dragover", function (e) { var col = e.target.closest(".col[data-col]"); if (!col || !cnDrag) return; e.preventDefault(); if (!col.classList.contains("drop")) { clearDrop(); col.classList.add("drop"); } });
+$("cn-board").addEventListener("drop", function (e) { e.preventDefault(); var col = e.target.closest(".col[data-col]"), id = cnDrag; cnDrag = ""; clearDrop(); if (col && id) moveCn(id, col.dataset.col); });
+["cn-q", "cn-src", "cn-area"].forEach(function (id) { $(id).addEventListener("input", renderConclusions); });
 
 function renderTasks() {
   var msg = $("t-msg");
@@ -1744,7 +1803,8 @@ function renderBackups() {
 }
 
 var QUILL = "https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/";
-var DC_FORMATS = ["header", "size", "bold", "italic", "underline", "list", "blockquote", "link", "cmt"];
+
+var DC_FORMATS = ["header", "size", "bold", "italic", "underline", "list", "blockquote", "link", "image", "cmt"];
 var DC_ICON = "<svg viewBox='0 0 18 18'><path class='ql-stroke' d='M3 4h12v8H8l-3 3v-3H3z'/></svg>";
 var dcCur = "", dcBase = -1, dcDirty = false, dcEdits = 0, dcSaving = false, dcTimer = 0, dcQ = null, dcLoading = false, dcCanNow = false;
 var dcDoc = function () { return (D.docs || []).filter(function (d) { return d.name === dcCur; })[0]; };
