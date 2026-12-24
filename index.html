@@ -115,6 +115,8 @@ details.fold>summary::before{content:"+";color:var(--dim);width:10px}details.fol
 .dc-main .ql-editor h3{font-size:1.2em;margin-top:.6em;counter-increment:dch3}.dc-main .ql-editor h3::before{content:counter(dch1) "." counter(dch2) "." counter(dch3) "  ";color:var(--rose)}
 .dc-main .ql-editor blockquote{border-left:4px solid var(--plum);padding-left:10px;color:var(--dim)}.dc-main .ql-editor img{image-rendering:pixelated;vertical-align:middle;margin:0 2px}
 .dc-main .ql-editor a{color:var(--cyan)}.dc-main .ql-snow .ql-tooltip{background:var(--panel);color:var(--fg);border-color:var(--line);box-shadow:none}
+.own-frame iframe{display:block;width:100%;height:calc(100vh - 200px);min-height:480px;border:2px solid var(--line);background:var(--bg)}
+.own-doc{max-width:900px;font:15px/1.6 system-ui,sans-serif}.own-doc h2{margin-top:1.2em}.own-doc h3{margin-top:1em}.own-doc p{margin:.3em 0}
 </style><script src="desktop.js"></script>
 </head><body><div id="mx-tip" hidden></div><div class="wrap">
 <header><span class="hello" id="hello"></span><span class="sub" id="status">Loading...</span><span class="spacer"></span><img class="brand" alt="RODWAN PIXELS" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAM0AAAAUCAYAAAAujbmOAAAByklEQVR42u2aP0tDMRTFE3FRcBDExS8g/QDq5ljQQUEHJ4tzCy466KDooCCuTg5ip4IKOjzBpaCT1k2w6CZIB6cODh3j/E4hl0vS955wflua3Jc/74ac81Lbbd8642G8tGyNAnyeFB/av7a/2OPNu30MpHfw89VNlacXNqxmzLHrpRyJnRPIkCGEqOCmIYSbhpDBMow/nGw3TIjexPiP+wvn08NS/9p4Le+tjkrfbtbOVeuDfkBq/3T1lntS4DuYmykZjefJuj60vfSOedIQQnlGCDcNIcX2NKj/KtWy0eg75DhpWNDDqjsAjK9Uyy5Ev0oeYmJyVKWPd7dWg/Sz5Bnz8DRSDny+fgc9/+j0OlW+Ozh0vnqJy7OHqPPHHF+Zn02Vl/b3LE8aQijPCOGmIeT/3NOgXkQNX28mXj2IevXm8cUM8ps56mHp3ii2npbuMCTP1+n9Ot96ZwF6ludWOygeQY+AOSHlGNK35knY/wtxfAjmDE8aQijPCOGmIaRYngY1uqS5kXozSbWfGhlzvnrtN3cpvq++Zrz9r/cWg8aH67Nj1pzGc2nXLwvQw+ActfEIehjtnLX3Mtr2Wt/Nk4YQyjNCuGkIKRR/dGkmxi2aFWgAAAAASUVORK5CYII="></header>
@@ -124,16 +126,14 @@ details.fold>summary::before{content:"+";color:var(--dim);width:10px}details.fol
 <nav id="tabs">
 <button data-tab="changelog" aria-selected="false" hidden>CHANGELOG</button><button data-tab="players" aria-selected="false" hidden>PLAYERS</button><button data-tab="play" aria-selected="false" hidden disabled>PLAY</button><button data-tab="bugs" aria-selected="false" hidden>BUGS</button><button data-tab="conclusions" aria-selected="false" hidden>CONCLUSIONS</button><button data-tab="tasks" aria-selected="false" hidden>TASKS</button>
 <button data-tab="people" aria-selected="false" hidden>PEOPLE</button><button data-tab="community" aria-selected="false" hidden>COMMUNITY</button>
-<button data-tab="collaborate" aria-selected="false" hidden>COLLABORATE</button></nav>
+<button data-tab="collaborate" aria-selected="false" hidden>COLLABORATE</button><button data-tab="own" aria-selected="false" hidden></button></nav>
 
 <section class="panel" data-pane="bugs" hidden>
 <div>
 <div class="bar"><input id="b-q" type="search" placeholder="SEARCH ID, TEXT OR TESTER..." style="flex:1;min-width:200px">
 <label for="b-sev">Severity</label><select id="b-sev"></select><label for="b-type">Type</label><select id="b-type"></select>
-<label for="b-who">Tester</label><select id="b-who"></select><label for="b-prj" id="b-prj-l" hidden>Project</label><select id="b-prj" hidden><option value="pixel">PIXEL</option><option value="engine"></option></select><label id="b-mine-l" hidden><input type="checkbox" id="b-mine"> my reports</label></div>
-<div id="b-msg" class="msg" hidden></div><div class="detail" id="b-detail" hidden></div><div class="board" id="b-board"></div>
-<div id="eb-box" hidden><div class="bar"><input id="eb-q" type="search" placeholder="SEARCH NUMBER OR TEXT..." style="flex:1;min-width:200px"><label for="eb-st">Status</label><select id="eb-st"><option value="">ALL</option><option>TO DO</option><option>DONE</option><option>CONFIRMED</option></select><span class="muted" id="eb-n"></span></div>
-<div id="eb-msg" class="msg" hidden></div><div class="scroll"><table id="eb-t"></table></div></div></div>
+<label for="b-who">Tester</label><select id="b-who"></select><label id="b-mine-l" hidden><input type="checkbox" id="b-mine"> my reports</label></div>
+<div id="b-msg" class="msg" hidden></div><div class="detail" id="b-detail" hidden></div><div class="board" id="b-board"></div></div>
 </section>
 
 <section class="panel" data-pane="conclusions" hidden>
@@ -215,6 +215,11 @@ details.fold>summary::before{content:"+";color:var(--dim);width:10px}details.fol
 <div class="dc-main" id="dc-main"><div class="dc-top"><span id="dc-meta"></span><span class="muted" id="dc-state"></span><button id="dc-pub" hidden>Publish</button></div><div id="dc-ed-wrap"><div id="dc-ed-box"></div>
 <div class="dc-pop" id="dc-ask" hidden><input id="dc-ask-in" placeholder="COMMENT, ENTER TO ADD" aria-label="Comment"></div><div class="dc-pop" id="dc-tip" hidden></div></div></div></div></div>
 <div data-stp="backup" hidden><div class="bar"><span class="muted" id="bk-upd"></span></div><div id="bk-disks"></div><div class="panel"><h2>Copies</h2><div class="scroll"><table id="bk-t"></table></div></div></div></section>
+<section class="panel" data-pane="own" hidden>
+<nav id="own-tabs"></nav><nav id="own-docs" hidden></nav>
+<div class="bar" id="own-bar" hidden><input id="own-q" type="search" placeholder="SEARCH NUMBER OR TEXT..." style="flex:1;min-width:200px"><label for="own-st">State</label><select id="own-st"></select><span class="muted" id="own-n"></span></div>
+<div class="msg" id="own-msg" hidden></div><div class="own-frame" id="own-frame" hidden></div><div class="own-doc" id="own-doc" hidden></div><div class="scroll"><table id="own-t"></table></div>
+</section>
 <section class="panel" data-pane="play" hidden><div class="pf" id="pf">
 <div id="pf-head"><h1 id="pf-title"><canvas id="pf-tc" role="img" aria-label="PIXEL FORMATION"></canvas></h1></div>
 <form id="pf-f" autocomplete="off"><input id="pf-code" placeholder="YOUR CODE" spellcheck="false" aria-label="Your code"><button id="pf-run" type="button">DOWNLOAD</button></form>
@@ -235,7 +240,9 @@ var SITE = "https://rodwan-ux.github.io/studio/";
 (function () { var m = location.search.match(/[?&]k=([\w-]+)/); if (m && location.protocol !== "file:") { saveKey(m[1]); history.replaceState(null, "", location.pathname + location.hash); } })();
 
 var dcLink = function () { return decodeURIComponent((location.hash.match(/^#doc=(.+)$/) || [])[1] || ""); }, DC_LINK = dcLink(), TL_LINK = location.hash === "#timeline";
-window.addEventListener("hashchange", function () { DC_LINK = dcLink(); TL_LINK = location.hash === "#timeline"; if ((DC_LINK || TL_LINK) && D && D.tabs) dcThen(render); });
+
+var KEY_LINK = location.hash === "#key";
+window.addEventListener("hashchange", function () { if (location.hash === "#key") { KEY_LINK = true; askKey(""); } DC_LINK = dcLink(); TL_LINK = location.hash === "#timeline"; if ((DC_LINK || TL_LINK) && D && D.tabs) dcThen(render); });
 function saveKey(k) { KEY = k; try { if (k) localStorage.setItem("studio_key", k); else localStorage.removeItem("studio_key"); } catch (e) {} }
 function apiGet(params) {
   return fetch((params.api === "download" || GOOGLE_PARTS[params.part] ? GAPI : API) + "?" + new URLSearchParams(params), { credentials: "omit" }).then(function (r) { return r.text(); }).then(function (t) {
@@ -249,6 +256,11 @@ function apiPost(body) {
 }
 
 var VIEW_AS = "";
+
+var OWN = null;
+try { OWN = JSON.parse(localStorage.getItem("studio_own") || "null"); } catch (e) {}
+var ownOk = function () { return !!(OWN && OWN.man && !VIEW_AS); };
+var ownHidden = function (k) { return OWN && OWN.man && OWN.man.hide ? OWN.man.hide[k] : null; };
 var D = null, pickedBug = "", pickedSession = "", evLimit = 300, openTask = {}, curTab = "";
 var $ = function (id) { return document.getElementById(id); };
 var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -290,13 +302,10 @@ function who(code) { return nameTag(nameOf(code)); }
 
 var STUDIO_SUB = ["calendar", "files", "docs", "backup"];
 
-var engineOk = function () { return !!(D && !D.viewAs && D.isOwner); };
-
-var ownProjects = function () { return engineOk() && D.ownerProjects || []; };
-var ownName = function (prefix) { var p = ownProjects().filter(function (x) { return x.prefix === prefix; })[0]; return p ? p.name : prefix; };
-var topAllowed = function (t) { return t === "collaborate" ? STUDIO_SUB.some(allowed) : allowed(t); };
+var ownProjects = function () { return (D && !D.viewAs && D.isOwner && D.ownerProjects || []).filter(function (p) { return p.prefix !== ownHidden("prefix"); }); };
+var topAllowed = function (t) { return t === "own" ? ownOk() : t === "collaborate" ? STUDIO_SUB.some(allowed) : allowed(t); };
 function showTab(t) {
-  if (!D || !D.tabs) return;
+  if ((!D || !D.tabs) && !(t === "own" && ownOk())) return;
   if (STUDIO_SUB.indexOf(t) >= 0) { stCur = t; t = "collaborate"; }
   if (t === "performance") t = "players";
   if (t === "overview") t = "changelog";
@@ -309,6 +318,7 @@ function showTab(t) {
   if (t === "players" && D) renderGameStats();
   if (t === "tasks" && D.tasks) renderTasks();
   if (t === "play") { pfOwnState(); pfTitle(); }
+  if (t === "own") ownShow();
   if (t === "collaborate") { showSt(stCur); STUDIO_SUB.forEach(function (s) { if (allowed(s)) loadLazy(s); }); }
   else loadLazy(t);
 }
@@ -322,48 +332,21 @@ function showSt(t) {
 }
 $("st-tabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-st]"); if (b) { showSt(b.dataset.st); logUse("COLLABORATE / " + b.textContent); } });
 
-function bugProject() {
-  var ok = engineOk(), eng = ok && $("b-prj").value === "engine";
-  $("b-prj").hidden = $("b-prj-l").hidden = !ok;
-  $("b-prj").options[1].textContent = ownName("PEN");
-  $("eb-box").hidden = !eng; $("b-board").hidden = eng;
-  if (eng) renderEngineBugs();
-}
-$("b-prj").addEventListener("input", bugProject);
-function renderEngineBugs() {
-  var msg = $("eb-msg"), src = D.engine && D.engine.bugs;
-  if (!src) { msg.hidden = false; msg.className = "msg"; msg.textContent = "The engine bugs did not load: " + ((D.errors && D.errors.engine) || (!got.engine ? "loading" : "none yet")); $("eb-t").innerHTML = ""; return; }
-  msg.hidden = !!src.length; msg.className = "msg"; msg.textContent = "No engine bugs yet.";
-  var st = $("eb-st").value, q = $("eb-q").value.trim().toLowerCase();
-  var list = src.filter(function (b) { return (!st || (b.STATUS || "TO DO") === st) && (!q || (b.ID + " " + b.DESCRIPTION).toLowerCase().indexOf(q) >= 0); })
-    .sort(function (a, b) { return a.ID < b.ID ? 1 : -1; });
-  $("eb-n").textContent = list.length + " OF " + src.length;
-  $("eb-t").innerHTML = grid([
-    ["#", function (b) { return "<b>" + esc(b.ID) + "</b>"; }],
-    ["Status", function (b) { var s = b.STATUS || "TO DO"; return "<span class='chip " + (s === "TO DO" ? "st-NEW" : s === "DONE" ? "st-FIXED" : "st-CONFIRMED") + "'>" + esc(s) + "</span>"; }],
-    ["Severity", function (b) { return esc(b.SEVERITY || ""); }],
-    ["Bug", function (b) { return esc(b.DESCRIPTION || ""); }],
-    ["Task", function (b) { return b.TASK ? "<b>" + esc(b.TASK) + "</b>" : ""; }],
-    ["Time", function (b) { return "<span class='muted'>" + esc(b.TIME || "") + "</span>"; }],
-  ], list.slice(0, 400));
-}
-["eb-q", "eb-st"].forEach(function (id) { $(id).addEventListener("input", renderEngineBugs); });
-
 var tpCur = "pixel";
 $("tp-tabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-tp]"); if (b) { tpCur = b.dataset.tp; renderTasks(); logUse("TASKS / " + b.textContent); } });
 $("ov-heat-fold").addEventListener("toggle", function () { if (this.open) renderHeatmap(); });
 
 var logged = false;
-function logUse(tab) { if (VIEW_AS || !KEY) return; apiPost({ action: "studio_log", k: KEY, tab: tab }).catch(function () {}); }
+function logUse(tab) { if (VIEW_AS || !KEY || (OWN && OWN.man && tab === OWN.man.name)) return; apiPost({ action: "studio_log", k: KEY, tab: tab }).catch(function () {}); }
 $("tabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-tab]"); if (b) { showTab(b.dataset.tab); logUse(b.textContent); } });
 function showTel(t) { if ((t === "feedback" || t === "runs") && !owner()) t = "sessions"; document.querySelectorAll("#tel-tabs button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.t === t)); }); document.querySelectorAll("[data-tp]").forEach(function (p) { p.hidden = p.dataset.tp !== t; }); if (t === "timeline") drawTimeline(); if (t === "performance") drawPerf(); }
 $("tel-tabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-t]"); if (b) { showTel(b.dataset.t); logUse("PLAYERS / " + b.textContent); } });
 
 var EAGER = ["changelog", "tasks", "activity", "bugs", "codes", "events", "people", "team"];
-var LAZY = { people: ["panel", "packages"], players: ["feedback", "playstats"], changelog: ["playstats"], calendar: ["calendar", "schedule"], files: ["files"], community: ["players", "youtube"], play: ["playstats"], docs: ["docs"], backup: ["backups"], bugs: ["engine"], conclusions: ["conclusions"] };
+var LAZY = { people: ["panel", "packages"], players: ["feedback", "playstats"], changelog: ["playstats"], calendar: ["calendar", "schedule"], files: ["files"], community: ["players", "youtube"], play: ["playstats"], docs: ["docs"], backup: ["backups"], conclusions: ["conclusions"] };
 var PART_LABEL = { changelog: "Reading the ship's log", tasks: "Sorting the orders", activity: "Counting the days at the forge", bugs: "Hunting bugs",
   codes: "Checking the passwords at the gate", events: "Unrolling the battle chronicles", people: "Counting the crew", team: "Calling the council",
-  feedback: "Opening the letters", panel: "Reading the visitors' book", calendar: "Asking the oracle", schedule: "Reading the plan", files: "Loading the cargo", players: "Listening to the crowd on X", youtube: "Reading the comments under the videos", backups: "Counting the copies in the vaults", conclusions: "Drawing the conclusions", docs: "Unrolling the scrolls", packages: "Opening the shares", engine: "Sorting the engine's orders" };
+  feedback: "Opening the letters", panel: "Reading the visitors' book", calendar: "Asking the oracle", schedule: "Reading the plan", files: "Loading the cargo", players: "Listening to the crowd on X", youtube: "Reading the comments under the videos", backups: "Counting the copies in the vaults", conclusions: "Drawing the conclusions", docs: "Unrolling the scrolls", packages: "Opening the shares" };
 var loadGen = 0, asked = {}, got = {}, partMs = {}, ldParts = [];
 
 (function () {
@@ -415,11 +398,11 @@ function load() {
   loadGen++; asked = {}; got = {}; partMs = {}; ldParts = [];
   D = { errors: {} }; evCache = null; _people = null; _unnamed = null; _pl = null;
   var c = cacheRead(); liveRender = !!c; savedAt = c ? c.at : 0;
-  if (c) { Object.keys(c.d).forEach(function (x) { D[x] = c.d[x]; }); $("key-box").hidden = true; render(); }
+  if (c) { Object.keys(c.d).forEach(function (x) { D[x] = c.d[x]; }); $("key-box").hidden = !KEY_LINK; render(); }
   else $("status").textContent = "Loading...";
   fetchParts(EAGER).then(function () {
     if (!D.tabs) throw new Error(Object.keys(D.errors).map(function (x) { return D.errors[x]; })[0] || "no data");
-    $("key-box").hidden = true; liveRender = true; softRender(); cacheWrite();
+    $("key-box").hidden = !KEY_LINK; liveRender = true; softRender(); cacheWrite();
     if (!logged) { logged = true; var b = document.querySelector("#tabs button[data-tab='" + curTab + "']"); logUse(b ? b.textContent : curTab); }
   }).catch(function (e) {
     var m = String(e && e.message || e);
@@ -435,11 +418,12 @@ function loadLazy(t) {
 $("view-as").addEventListener("change", function (e) { VIEW_AS = e.target.value === "OWNER" ? "" : e.target.value; pickedBug = ""; load(); });
 $("viewbar-back").addEventListener("click", function () { VIEW_AS = ""; load(); });
 function askKey(why) { $("status").textContent = why || "Enter your key."; $("key-box").hidden = false; $("key-in").focus(); }
-$("key-go").addEventListener("click", function () { var k = $("key-in").value.trim(); if (!k) return; saveKey(k); load(); });
+$("key-go").addEventListener("click", function () { var k = $("key-in").value.trim(); if (!k) return; if (/^(github_pat_|ghp_)/.test(k)) { $("key-in").value = ""; ownEnter(k); return; } KEY_LINK = false; saveKey(k); load(); });
 $("key-in").addEventListener("keydown", function (e) { if (e.key === "Enter") $("key-go").click(); });
 function render() {
   document.querySelectorAll("#tabs button").forEach(function (b) { b.hidden = !topAllowed(b.dataset.tab); });
   document.querySelector("#tabs button[data-tab=play]").disabled = false;
+  ownBar();
   $("tabs").hidden = document.querySelectorAll("#tabs button:not([hidden])").length < 2;
   var errs = Object.keys(D.errors || {});
   $("hello").innerHTML = D.name ? "Hello <b style='color:" + personColor(D.name) + "'>" + esc(D.name) + "</b>" : "";
@@ -454,7 +438,6 @@ function render() {
   if (allowed("changelog")) renderOverview();
   if (allowed("bugs")) renderBugs();
   if (allowed("tasks")) renderTasks();
-  bugProject();
   if (allowed("players")) { renderTelemetry(); renderPerformance(); renderRuns(); renderGameStats(); }
   if (allowed("people")) renderPeople();
   if (allowed("community") && (got.players || D.players)) renderPlayers();
@@ -616,11 +599,15 @@ function renderTasks() {
   src = src.filter(function (t) { var p = t.no.slice(0, 3); return prj === "pixel" ? p === "PFM" && !!t.mech : prj === "studio" ? p === "STU" || (p === "PFM" && !t.mech) : p === pre; });
   var cs = $("t-code"), kc = cs.value, codes = Array.from(new Set(src.map(function (t) { return t.code; }))).sort();
   cs.innerHTML = "<option value=''>ALL</option>" + codes.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join(""); cs.value = codes.indexOf(kc) >= 0 ? kc : "";
-  var st = $("t-st").value, q = $("t-q").value.trim().toLowerCase(), key = function (t) { return prj + ":" + t.no; };
+  var st = $("t-st").value, q = $("t-q").value.trim().toLowerCase();
   var list = src.filter(function (t) { return (st === "active" ? t.state !== "done" : st === "bug" ? (t.bugs || []).length > 0 : t.state === st) && (!cs.value || t.code === cs.value) && (!q || (t.no + " " + t.title).toLowerCase().indexOf(q) >= 0); })
     .sort(function (a, b) { return (a.state === "doing" ? 0 : 1) - (b.state === "doing" ? 0 : 1) || parseFloat(b.no.slice(4)) - parseFloat(a.no.slice(4)); });
   $("t-n").textContent = list.length + " OF " + src.length;
-  $("t-t").innerHTML = grid([
+  $("t-t").innerHTML = taskGrid(list, prj);
+}
+function taskGrid(list, prj) {
+  var key = function (t) { return prj + ":" + t.no; };
+  return grid([
     ["#", function (t) { return "<b>" + esc(t.no) + "</b>"; }],
     ["State", function (t) { return "<span class='chip " + (t.state === "doing" ? "st-IN_PROGRESS" : t.state === "done" ? "st-FIXED" : "st-NEW") + "'>" + t.state.toUpperCase() + "</span>"; }],
     ["Kind", function (t) { return esc(t.code); }],
@@ -1807,7 +1794,8 @@ var QUILL = "https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/";
 var DC_FORMATS = ["header", "size", "bold", "italic", "underline", "list", "blockquote", "link", "image", "cmt"];
 var DC_ICON = "<svg viewBox='0 0 18 18'><path class='ql-stroke' d='M3 4h12v8H8l-3 3v-3H3z'/></svg>";
 var dcCur = "", dcBase = -1, dcDirty = false, dcEdits = 0, dcSaving = false, dcTimer = 0, dcQ = null, dcLoading = false, dcCanNow = false;
-var dcDoc = function () { return (D.docs || []).filter(function (d) { return d.name === dcCur; })[0]; };
+var dcAll = function () { return (D.docs || []).filter(function (x) { return x.section !== ownHidden("section"); }); };
+var dcDoc = function () { return dcAll().filter(function (d) { return d.name === dcCur; })[0]; };
 var dcCan = function (d) { var me = String(D.name || "").toLowerCase(); return !D.viewAs && (D.category === "OWNER" || d.editors.some(function (e) { return e.toLowerCase() === me; })); };
 var dcOps = function (t) { if (/^\{"ops"/.test(t || "")) try { return JSON.parse(t); } catch (e) {} return { ops: [{ insert: (t || "") + (/\n$/.test(t || "") ? "" : "\n") }] }; };
 function dcSay(t, err) { var m = $("dc-msg"); m.hidden = !t; m.className = err ? "msg err" : "msg"; m.textContent = t || ""; }
@@ -1841,8 +1829,8 @@ function dcHeads() {
 }
 var dcProj = "";
 
-var dcProjs = function () { var o = []; (D.docs || []).forEach(function (x) { if (o.indexOf(x.section) < 0) o.push(x.section); }); return o.sort(); };
-var dcList = function (pr) { return (D.docs || []).filter(function (x) { return x.section === pr; }).sort(function (a, b) { return a.no < b.no ? -1 : a.no > b.no ? 1 : a.name < b.name ? -1 : 1; }); };
+var dcProjs = function () { var o = []; dcAll().forEach(function (x) { if (o.indexOf(x.section) < 0) o.push(x.section); }); return o.sort(); };
+var dcList = function (pr) { return dcAll().filter(function (x) { return x.section === pr; }).sort(function (a, b) { return a.no < b.no ? -1 : a.no > b.no ? 1 : a.name < b.name ? -1 : 1; }); };
 function dcPanel() {
   var d = dcDoc(), hs = dcHeads();
   var projs = dcProjs(); if (d) dcProj = d.section; else if (projs.indexOf(dcProj) < 0) dcProj = projs[0] || "";
@@ -1889,7 +1877,7 @@ function dcSave() {
   }, function (e) { dcSaving = false; dcSay(String(e && e.message || e), true); dcState(); });
 }
 function renderDocs() {
-  var docs = D.docs || [], own = D.category === "OWNER" && !D.viewAs;
+  var docs = dcAll(), own = D.category === "OWNER" && !D.viewAs;
   if (!dcDoc()) { dcCur = docs.length ? docs[0].name : ""; dcBase = -1; dcDirty = false; }
   var d = dcDoc();
   $("dc-new").hidden = !own; $("dc-ed").hidden = $("dc-num").hidden = $("dc-sec").hidden = !d || !own; $("dc-body").hidden = !docs.length && !own;
@@ -2119,4 +2107,131 @@ $("pf-code").addEventListener("input", function () {
 });
 $("pf-f").addEventListener("submit", function (ev) { ev.preventDefault(); pfTry($("pf-code").value); });
 load();
+
+var ownCur = "", ownDocCur = "", ownGot = {}, ownPage = "";
+function ownSave() { try { if (OWN) localStorage.setItem("studio_own", JSON.stringify(OWN)); else localStorage.removeItem("studio_own"); } catch (e) {} }
+function ownAsk(path, raw) {
+  return fetch("https://api.github.com/" + path, { credentials: "omit", cache: "no-store", headers: { Authorization: "Bearer " + OWN.key, Accept: "application/vnd.github." + (raw ? "raw+json" : "v3+json") } }).then(function (r) {
+    if (r.ok) return r;
+    throw new Error(r.status === 401 ? "the key is not valid any more - enter a new one at " + SITE + "#key" : r.status === 404 ? "not in the repository: " + decodeURIComponent(path.split("/contents/")[1] || path) : "GitHub answered " + r.status);
+  });
+}
+var ownFile = function (path, repo) { return ownAsk("repos/" + (repo || OWN.repo) + "/contents/" + path.split("/").map(encodeURIComponent).join("/"), true); };
+function ownEnter(key) {
+  var was = OWN;
+  OWN = { key: key };
+  $("status").textContent = "Opening the repository...";
+  ownAsk("user/repos?visibility=private&per_page=100").then(function (r) { return r.json(); }).then(function (repos) {
+    return repos.reduce(function (found, r) {
+      return found.then(function (f) { return f || ownFile("studio.json", r.full_name).then(function (x) { return x.json(); }).then(function (man) { return { repo: r.full_name, man: man }; }, function () { return null; }); });
+    }, Promise.resolve(null));
+  }).then(function (f) {
+    if (!f) throw new Error("this key opens no repository with studio.json");
+    OWN.repo = f.repo; OWN.man = f.man; ownSave(); KEY_LINK = false; ownGot = {};
+    if (location.hash === "#key") history.replaceState(null, "", location.pathname + location.search);
+    $("key-box").hidden = true; $("status").textContent = "";
+    if (D && D.tabs) render(); else ownBar();
+    showTab("own");
+  }).catch(function (e) { OWN = was; askKey("Not opened: " + (e && e.message || e)); });
+}
+function ownBar() {
+  var b = document.querySelector("#tabs button[data-tab=own]");
+  b.textContent = ownOk() ? OWN.man.name : ""; b.hidden = !ownOk();
+  if (ownOk()) $("tabs").hidden = false;
+}
+var ownTab = function () { return OWN.man.tabs.filter(function (x) { return x.name === ownCur; })[0] || OWN.man.tabs[0]; };
+function ownShow() {
+  var t = ownTab(), say = function (m) { $("own-msg").hidden = !m; $("own-msg").className = "msg"; $("own-msg").textContent = m; };
+  ownCur = t.name;
+  $("own-tabs").innerHTML = OWN.man.tabs.map(function (x) { return "<button data-own='" + esc(x.name) + "' aria-selected='" + (x === t) + "'>" + esc(x.name) + "</button>"; }).join("");
+  $("own-docs").hidden = $("own-doc").hidden = t.kind !== "docs";
+  $("own-frame").hidden = t.kind !== "page";
+  $("own-bar").hidden = t.kind !== "tasks" && t.kind !== "bugs";
+  $("own-t").innerHTML = "";
+  say(ownGot[t.name] ? "" : "Loading...");
+  if (ownGot[t.name]) ownDraw();
+  Promise.all([ownFile("studio.json").then(function (r) { return r.json(); })].concat(t.files.map(function (f) { return ownFile(f).then(function (r) { return r.text(); }); }))).then(function (all) {
+    var man = all.shift();
+    return t.kind !== "page" ? [man, all] : ownFonts(all[0], t.files[0]).then(function (html) { all[0] = html; return [man, all]; });
+  }).then(function (x) {
+    ownGot[t.name] = x[1];
+    if (JSON.stringify(x[0]) !== JSON.stringify(OWN.man)) { OWN.man = x[0]; ownSave(); ownGot = {}; ownBar(); if (curTab === "own") ownShow(); return; }
+    if (ownCur === t.name) { say(""); ownDraw(); }
+  }).catch(function (e) { if (ownCur === t.name) say("Could not load: " + (e && e.message || e)); });
+}
+
+function ownFonts(html, at) {
+  var urls = html.match(/url\((?!data:|https?:)[^)]+\)/g) || [];
+  return Promise.all(urls.map(function (u) {
+    return ownFile(decodeURIComponent(new URL(u.slice(4, -1).replace(/["']/g, ""), "https://x/" + at).pathname.slice(1))).then(function (r) { return r.blob(); })
+      .then(function (b) { return new Promise(function (done) { var f = new FileReader(); f.onload = function () { done(f.result); }; f.readAsDataURL(b); }); });
+  })).then(function (datas) { urls.forEach(function (u, i) { html = html.split(u).join("url(" + datas[i] + ")"); }); return html; });
+}
+function ownDraw() {
+  var t = ownTab(), got = ownGot[t.name], q = $("own-q").value.trim().toLowerCase();
+  if (!got) return;
+  if (t.kind === "page") {
+    var page = got[0].replace("<script>", function () { return "<script>" + got.slice(1).join("\n") + "<\/script><script>"; });
+    if (page === ownPage) return;
+    ownPage = page;
+    var f = document.createElement("iframe"); f.title = t.name; f.srcdoc = page; $("own-frame").replaceChildren(f);
+    return;
+  }
+  if (t.kind === "docs") {
+    var docs = t.files.map(function (f, i) { return got[i].indexOf("[page_title]") >= 0 ? ownBook(got[i]) : { name: f.split("/").pop().replace(/\.\w+$/, ""), html: ownText(got[i]) }; });
+    var d = docs.filter(function (x) { return x.name === ownDocCur; })[0] || docs[0];
+    $("own-docs").innerHTML = docs.map(function (x) { return "<button data-doc='" + esc(x.name) + "' aria-selected='" + (x === d) + "'>" + esc(x.name) + "</button>"; }).join("");
+    $("own-doc").innerHTML = d.html;
+    return;
+  }
+  var tasks = t.kind === "tasks", src = JSON.parse(got[0])[t.kind], sel = $("own-st");
+  if (sel.dataset.kind !== t.kind) {
+    sel.dataset.kind = t.kind;
+    sel.innerHTML = (tasks ? [["active", "OPEN + DOING"], ["doing", "DOING"], ["open", "OPEN"], ["done", "DONE"]] : [["", "ALL"], ["TO DO", "TO DO"], ["DONE", "DONE"], ["CONFIRMED", "CONFIRMED"]])
+      .map(function (o) { return "<option value='" + o[0] + "'>" + o[1] + "</option>"; }).join("");
+  }
+  var st = sel.value, list = src.filter(function (x) {
+    return (tasks ? (st === "active" ? x.state !== "done" : x.state === st) : !st || x.STATUS === st) && (!q || (tasks ? x.no + " " + x.title : x.ID + " " + x.DESCRIPTION).toLowerCase().indexOf(q) >= 0);
+  });
+  $("own-n").textContent = list.length + " OF " + src.length;
+  if (tasks) list.sort(function (a, b) { return (a.state === "doing" ? 0 : 1) - (b.state === "doing" ? 0 : 1) || parseFloat(b.no.slice(4)) - parseFloat(a.no.slice(4)); });
+  else list.sort(function (a, b) { return a.ID < b.ID ? 1 : -1; });
+  $("own-t").innerHTML = tasks ? taskGrid(list, "own") : grid([
+    ["#", function (b) { return "<b>" + esc(b.ID) + "</b>"; }],
+    ["Status", function (b) { return "<span class='chip " + (b.STATUS === "TO DO" ? "st-NEW" : b.STATUS === "DONE" ? "st-FIXED" : "st-CONFIRMED") + "'>" + esc(b.STATUS) + "</span>"; }],
+    ["Severity", function (b) { return esc(b.SEVERITY); }],
+    ["Bug", function (b) { return esc(b.DESCRIPTION); }],
+    ["Task", function (b) { return b.TASK ? "<b>" + esc(b.TASK) + "</b>" : ""; }],
+    ["Time", function (b) { return "<span class='muted'>" + esc(b.TIME) + "</span>"; }],
+  ], list);
+}
+
+function ownText(text) {
+  var li = false, bold = function (s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); };
+  return text.split(/\r?\n/).map(function (l) {
+    var h = l.match(/^(#{1,3}) (.*)$/), item = /^- /.test(l), out = item && !li ? "<ul>" : !item && li ? "</ul>" : "", g = h && h[1].length > 1 ? 3 : 2;
+    li = item;
+    return out + (item ? "<li>" + bold(l.slice(2)) + "</li>" : h ? "<h" + g + ">" + bold(h[2]) + "</h" + g + ">" : l.trim() ? "<p>" + bold(l) + "</p>" : "");
+  }).join("") + (li ? "</ul>" : "");
+}
+
+function ownBook(text) {
+  var un = function (s) { return s.replace(/\\(["\\])/g, "$1"); }, wins = {}, m, name = "", re = /^"([^"\/\n]+)\/\w+"=\{\n([\s\S]*?)\n\}/gm;
+  var field = function (s, k) { var x = s.match(new RegExp('"' + k + '": "((?:[^"\\\\]|\\\\[\\s\\S])*)"')); return x ? un(x[1]) : ""; };
+  text = text.replace(/\r\n/g, "\n");
+  while ((m = re.exec(text))) if (!/"show": false/.test(m[2])) (wins[m[1]] = wins[m[1]] || []).push([field(m[2], "title"), field(m[2], "body")]);
+  var html = text.split("[page_title]")[1].split(/\n\[/)[0].split("\n").map(function (l) {
+    var x = l.match(/^"([^"]+)"="(.*)"$/); if (!x) return "";
+    if (!name) name = un(x[2]);
+    return wins[x[1]] ? "<h2>" + esc(un(x[2])) + "</h2>" + wins[x[1]].map(function (w) { return "<h3>" + esc(w[0]) + "</h3>" + w[1].split("\n").map(function (p) { return p.trim() ? "<p>" + esc(p) + "</p>" : ""; }).join(""); }).join("") : "";
+  }).join("");
+  return { name: name, html: html };
+}
+$("own-tabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-own]"); if (b) { ownCur = b.dataset.own; ownShow(); } });
+$("own-docs").addEventListener("click", function (e) { var b = e.target.closest("button[data-doc]"); if (b) { ownDocCur = b.dataset.doc; ownDraw(); } });
+["own-q", "own-st"].forEach(function (id) { $(id).addEventListener("input", ownDraw); });
+$("own-t").addEventListener("click", function (e) { var r = e.target.closest("tr[data-task]"); if (!r) return; openTask[r.dataset.task] = !openTask[r.dataset.task]; ownDraw(); });
+ownBar();
+if (KEY_LINK) askKey("");
+else if (ownOk() && (!D || !D.tabs)) showTab("own");
 </script></body></html>
