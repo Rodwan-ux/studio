@@ -2106,7 +2106,6 @@ $("pf-code").addEventListener("input", function () {
   pfSay(""); pfLit = $("pf-code").value.trim().length; pfTitle();
 });
 $("pf-f").addEventListener("submit", function (ev) { ev.preventDefault(); pfTry($("pf-code").value); });
-load();
 
 var ownCur = "", ownDocCur = "", ownGot = {}, ownPage = "", ownHeads = [];
 function ownSave() { try { if (OWN) localStorage.setItem("studio_own", JSON.stringify(OWN)); else localStorage.removeItem("studio_own"); } catch (e) {} }
@@ -2228,6 +2227,8 @@ $("own-toc").addEventListener("click", function (e) {
 });
 ["own-q", "own-st"].forEach(function (id) { $(id).addEventListener("input", ownDraw); });
 $("own-t").addEventListener("click", function (e) { var r = e.target.closest("tr[data-task]"); if (!r) return; openTask[r.dataset.task] = !openTask[r.dataset.task]; ownDraw(); });
+
+load();
 ownBar();
 if (KEY_LINK) askKey("");
 else if (ownOk() && (!D || !D.tabs)) showTab("own");
