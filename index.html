@@ -65,6 +65,7 @@ a{color:var(--cyan)}.legend{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(-
 .card[draggable=true]{cursor:grab}.col.drop{border-color:var(--cyan);background:#16232a}
 .viewbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 10px;border:2px solid var(--violet);color:var(--violet);font:600 15px var(--head);letter-spacing:.1em}.viewbar b{color:var(--fg)}
 .hello{font:700 30px/1 var(--head);letter-spacing:.06em;color:var(--fg)}
+.projs{display:inline-flex;align-self:center}.projs button{font:600 16px var(--head);letter-spacing:.1em;color:var(--dim);border-radius:0;padding:4px 12px}.projs button+button{margin-left:-2px}.projs button[aria-pressed=true]{color:var(--beige);background:var(--hover);border-color:var(--rose)}
 .brand{width:205px;height:20px;image-rendering:pixelated;align-self:center}.hello b{color:var(--cyan)}
 table.tight{width:auto}table.tight td.nar{max-width:110px}#ev-t td{white-space:nowrap}td.sw-c{padding:3px 2px;text-align:center}th.sw-c{writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;vertical-align:middle;padding:6px 2px}
 .sw{padding:0;width:28px;height:17px;border-radius:9px;font-size:9px;letter-spacing:0;color:var(--dim)}.sw[aria-pressed=true]{background:#1c2a18;border-color:var(--green);color:var(--green)}.sw:disabled{opacity:.45;cursor:default}
@@ -119,14 +120,14 @@ details.fold>summary::before{content:"+";color:var(--dim);width:10px}details.fol
 .own-doc{border:2px solid var(--line);background:var(--panel);padding:12px 15px;overflow-wrap:anywhere}.own-doc h1{margin:0}.own-doc p{margin:.3em 0}
 </style><script src="desktop.js"></script>
 </head><body><div id="mx-tip" hidden></div><div class="wrap">
-<header><span class="hello" id="hello"></span><span class="sub" id="status">Loading...</span><span class="spacer"></span><img class="brand" alt="RODWAN PIXELS" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAM0AAAAUCAYAAAAujbmOAAAByklEQVR42u2aP0tDMRTFE3FRcBDExS8g/QDq5ljQQUEHJ4tzCy466KDooCCuTg5ip4IKOjzBpaCT1k2w6CZIB6cODh3j/E4hl0vS955wflua3Jc/74ac81Lbbd8642G8tGyNAnyeFB/av7a/2OPNu30MpHfw89VNlacXNqxmzLHrpRyJnRPIkCGEqOCmIYSbhpDBMow/nGw3TIjexPiP+wvn08NS/9p4Le+tjkrfbtbOVeuDfkBq/3T1lntS4DuYmykZjefJuj60vfSOedIQQnlGCDcNIcX2NKj/KtWy0eg75DhpWNDDqjsAjK9Uyy5Ev0oeYmJyVKWPd7dWg/Sz5Bnz8DRSDny+fgc9/+j0OlW+Ozh0vnqJy7OHqPPHHF+Zn02Vl/b3LE8aQijPCOGmIeT/3NOgXkQNX28mXj2IevXm8cUM8ps56mHp3ii2npbuMCTP1+n9Ot96ZwF6ludWOygeQY+AOSHlGNK35knY/wtxfAjmDE8aQijPCOGmIaRYngY1uqS5kXozSbWfGhlzvnrtN3cpvq++Zrz9r/cWg8aH67Nj1pzGc2nXLwvQw+ActfEIehjtnLX3Mtr2Wt/Nk4YQyjNCuGkIKRR/dGkmxi2aFWgAAAAASUVORK5CYII="></header>
+<header><span class="projs" id="projs" role="group" aria-label="Project" hidden></span><span class="hello" id="hello"></span><span class="sub" id="status">Loading...</span><span class="spacer"></span><img class="brand" alt="RODWAN PIXELS" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAM0AAAAUCAYAAAAujbmOAAAByklEQVR42u2aP0tDMRTFE3FRcBDExS8g/QDq5ljQQUEHJ4tzCy466KDooCCuTg5ip4IKOjzBpaCT1k2w6CZIB6cODh3j/E4hl0vS955wflua3Jc/74ac81Lbbd8642G8tGyNAnyeFB/av7a/2OPNu30MpHfw89VNlacXNqxmzLHrpRyJnRPIkCGEqOCmIYSbhpDBMow/nGw3TIjexPiP+wvn08NS/9p4Le+tjkrfbtbOVeuDfkBq/3T1lntS4DuYmykZjefJuj60vfSOedIQQnlGCDcNIcX2NKj/KtWy0eg75DhpWNDDqjsAjK9Uyy5Ev0oeYmJyVKWPd7dWg/Sz5Bnz8DRSDny+fgc9/+j0OlW+Ozh0vnqJy7OHqPPHHF+Zn02Vl/b3LE8aQijPCOGmIeT/3NOgXkQNX28mXj2IevXm8cUM8ps56mHp3ii2npbuMCTP1+n9Ot96ZwF6ludWOygeQY+AOSHlGNK35knY/wtxfAjmDE8aQijPCOGmIaRYngY1uqS5kXozSbWfGhlzvnrtN3cpvq++Zrz9r/cWg8aH67Nj1pzGc2nXLwvQw+ActfEIehjtnLX3Mtr2Wt/Nk4YQyjNCuGkIKRR/dGkmxi2aFWgAAAAASUVORK5CYII="></header>
 <div class="ld" id="ld" hidden><span id="ld-txt"></span><div class="ld-track"><i id="ld-fill"></i></div></div>
 <div class="viewbar" id="viewbar" hidden>VIEWING AS <b id="viewbar-cat"></b><span class="muted">what this category sees; status changes are off</span><span class="spacer"></span><button id="viewbar-back">Back to owner</button></div>
 <div class="panel" id="key-box" hidden><div class="bar"><label for="key-in">Your key</label><input id="key-in" autocomplete="off" style="flex:1;min-width:220px" placeholder="KEY FROM THE PERSON WHO INVITED YOU"><button id="key-go">Open</button></div></div>
 <nav id="tabs">
 <button data-tab="changelog" aria-selected="false" hidden>CHANGELOG</button><button data-tab="players" aria-selected="false" hidden>PLAYERS</button><button data-tab="play" aria-selected="false" hidden disabled>PLAY</button><button data-tab="bugs" aria-selected="false" hidden>BUGS</button><button data-tab="conclusions" aria-selected="false" hidden>CONCLUSIONS</button><button data-tab="tasks" aria-selected="false" hidden>TASKS</button>
 <button data-tab="people" aria-selected="false" hidden>PEOPLE</button><button data-tab="community" aria-selected="false" hidden>COMMUNITY</button>
-<button data-tab="collaborate" aria-selected="false" hidden>COLLABORATE</button><button data-tab="own" aria-selected="false" hidden></button></nav>
+<button data-tab="collaborate" aria-selected="false" hidden>COLLABORATE</button><span id="own-btns" style="display:contents"></span></nav>
 
 <section class="panel" data-pane="bugs" hidden>
 <div>
@@ -216,9 +217,7 @@ details.fold>summary::before{content:"+";color:var(--dim);width:10px}details.fol
 <div class="dc-pop" id="dc-ask" hidden><input id="dc-ask-in" placeholder="COMMENT, ENTER TO ADD" aria-label="Comment"></div><div class="dc-pop" id="dc-tip" hidden></div></div></div></div></div>
 <div data-stp="backup" hidden><div class="bar"><span class="muted" id="bk-upd"></span></div><div id="bk-disks"></div><div class="panel"><h2>Copies</h2><div class="scroll"><table id="bk-t"></table></div></div></div></section>
 <section class="panel" data-pane="own" hidden>
-<nav id="own-tabs"></nav>
-<div class="bar" id="own-bar" hidden><input id="own-q" type="search" placeholder="SEARCH NUMBER OR TEXT..." style="flex:1;min-width:200px"><label for="own-st">State</label><select id="own-st"></select><span class="muted" id="own-n"></span></div>
-<div class="msg" id="own-msg" hidden></div><div class="own-frame" id="own-frame" hidden></div><div class="dc-grid" id="own-docs" hidden><aside class="panel dc-toc"><div class="dc-docs" id="own-toc"></div></aside><div class="dc-main"><div class="dc-top"><span class="dc-meta" id="own-meta"></span></div><div class="dc-text own-doc" id="own-doc"></div></div></div><div class="scroll"><table id="own-t"></table></div>
+<div class="msg" id="own-msg" hidden></div><div class="own-frame" id="own-frame" hidden></div><div class="dc-grid" id="own-docs" hidden><aside class="panel dc-toc"><div class="dc-docs" id="own-toc"></div></aside><div class="dc-main"><div class="dc-top"><span class="dc-meta" id="own-meta"></span></div><div class="dc-text own-doc" id="own-doc"></div></div></div>
 </section>
 <section class="panel" data-pane="play" hidden><div class="pf" id="pf">
 <div id="pf-head"><h1 id="pf-title"><canvas id="pf-tc" role="img" aria-label="PIXEL FORMATION"></canvas></h1></div>
@@ -242,7 +241,7 @@ var SITE = "https://rodwan-ux.github.io/studio/";
 var dcLink = function () { return decodeURIComponent((location.hash.match(/^#doc=(.+)$/) || [])[1] || ""); }, DC_LINK = dcLink(), TL_LINK = location.hash === "#timeline";
 
 var KEY_LINK = location.hash === "#key";
-window.addEventListener("hashchange", function () { if (location.hash === "#key") { KEY_LINK = true; askKey(""); } DC_LINK = dcLink(); TL_LINK = location.hash === "#timeline"; if ((DC_LINK || TL_LINK) && D && D.tabs) dcThen(render); });
+window.addEventListener("hashchange", function () { if (location.hash === "#key") { KEY_LINK = true; askKey(""); } DC_LINK = dcLink(); TL_LINK = location.hash === "#timeline"; if (DC_LINK || TL_LINK) { if (PROJ) setProject(""); else if (D && D.tabs) dcThen(render); } });
 function saveKey(k) { KEY = k; try { if (k) localStorage.setItem("studio_key", k); else localStorage.removeItem("studio_key"); } catch (e) {} }
 function apiGet(params) {
   return fetch((params.api === "download" || GOOGLE_PARTS[params.part] ? GAPI : API) + "?" + new URLSearchParams(params), { credentials: "omit" }).then(function (r) { return r.text(); }).then(function (t) {
@@ -260,6 +259,10 @@ var VIEW_AS = "";
 var OWN = null;
 try { OWN = JSON.parse(localStorage.getItem("studio_own") || "null"); } catch (e) {}
 var ownOk = function () { return !!(OWN && OWN.man && !VIEW_AS); };
+
+var PROJ = "", SD = null, OD = null;
+try { if (ownOk() && !DC_LINK && !TL_LINK) PROJ = localStorage.getItem("studio_project") || ""; } catch (e) {}
+var TAB_KEY = function () { return PROJ ? "tab_own" : "tab"; };
 var ownHidden = function (k) { return OWN && OWN.man && OWN.man.hide ? OWN.man.hide[k] : null; };
 var D = null, pickedBug = "", pickedSession = "", evLimit = 300, openTask = {}, curTab = "";
 var $ = function (id) { return document.getElementById(id); };
@@ -303,22 +306,22 @@ function who(code) { return nameTag(nameOf(code)); }
 var STUDIO_SUB = ["calendar", "files", "docs", "backup"];
 
 var ownProjects = function () { return (D && !D.viewAs && D.isOwner && D.ownerProjects || []).filter(function (p) { return p.prefix !== ownHidden("prefix"); }); };
-var topAllowed = function (t) { return t === "own" ? ownOk() : t === "collaborate" ? STUDIO_SUB.some(allowed) : allowed(t); };
+var topAllowed = function (t) { return t === "collaborate" ? STUDIO_SUB.some(allowed) : allowed(t); };
 function showTab(t) {
-  if ((!D || !D.tabs) && !(t === "own" && ownOk())) return;
+  if (!D || !D.tabs) return;
   if (STUDIO_SUB.indexOf(t) >= 0) { stCur = t; t = "collaborate"; }
   if (t === "performance") t = "players";
   if (t === "overview") t = "changelog";
   if (!topAllowed(t)) t = STUDIO_SUB.indexOf(D.tabs[0]) >= 0 ? "collaborate" : D.tabs[0];
   curTab = t;
   document.querySelectorAll("#tabs button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === t)); });
-  document.querySelectorAll("[data-pane]").forEach(function (p) { p.hidden = p.dataset.pane !== t; });
-  try { localStorage.setItem("tab", t); } catch (e) {}
+  document.querySelectorAll("[data-pane]").forEach(function (p) { p.hidden = p.dataset.pane !== (/^own:/.test(t) ? "own" : t); });
+  try { localStorage.setItem(TAB_KEY(), t); } catch (e) {}
   if (t === "changelog" && D) { renderHeatmap(); renderMechanics(); }
   if (t === "players" && D) renderGameStats();
   if (t === "tasks" && D.tasks) renderTasks();
   if (t === "play") { pfOwnState(); pfTitle(); }
-  if (t === "own") ownShow();
+  if (/^own:/.test(t)) { ownDraw(t.slice(4)); return; }
   if (t === "collaborate") { showSt(stCur); STUDIO_SUB.forEach(function (s) { if (allowed(s)) loadLazy(s); }); }
   else loadLazy(t);
 }
@@ -337,7 +340,7 @@ $("tp-tabs").addEventListener("click", function (e) { var b = e.target.closest("
 $("ov-heat-fold").addEventListener("toggle", function () { if (this.open) renderHeatmap(); });
 
 var logged = false;
-function logUse(tab) { if (VIEW_AS || !KEY || (OWN && OWN.man && tab === OWN.man.name)) return; apiPost({ action: "studio_log", k: KEY, tab: tab }).catch(function () {}); }
+function logUse(tab) { if (VIEW_AS || !KEY || PROJ) return; apiPost({ action: "studio_log", k: KEY, tab: tab }).catch(function () {}); }
 $("tabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-tab]"); if (b) { showTab(b.dataset.tab); logUse(b.textContent); } });
 function showTel(t) { if ((t === "feedback" || t === "runs") && !owner()) t = "sessions"; document.querySelectorAll("#tel-tabs button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.t === t)); }); document.querySelectorAll("[data-tp]").forEach(function (p) { p.hidden = p.dataset.tp !== t; }); if (t === "timeline") drawTimeline(); if (t === "performance") drawPerf(); }
 $("tel-tabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-t]"); if (b) { showTel(b.dataset.t); logUse("PLAYERS / " + b.textContent); } });
@@ -357,11 +360,11 @@ var loadGen = 0, asked = {}, got = {}, partMs = {}, ldParts = [];
 })();
 function ldDraw() {
   var n = ldParts.length, d = ldParts.filter(function (p) { return got[p]; }).length, next = ldParts.filter(function (p) { return !got[p]; })[0];
-  $("ld").hidden = false; $("ld").classList.toggle("idle", !next);
+  $("ld").hidden = !!PROJ; $("ld").classList.toggle("idle", !next);
   var tw = $("ld").querySelector(".ld-track").clientWidth || 0, f = n ? d / n : 1;
   $("ld-fill").style.width = f >= 1 || !tw ? "100%" : Math.round(tw * f / 4) * 4 + "px";
   $("ld-txt").innerHTML = esc(next ? PART_LABEL[next] + "..." : "All aboard") + "<b>" + d + " / " + n + "</b>";
-  $("ld").title = ldParts.filter(function (p) { return partMs[p] != null; }).map(function (p) { return PART_LABEL[p] + "  " + (partMs[p] / 1000).toFixed(1) + " s" + (D && D.errors && D.errors[p] ? "  (did not load)" : ""); }).join("\n");
+  $("ld").title = ldParts.filter(function (p) { return partMs[p] != null; }).map(function (p) { return PART_LABEL[p] + "  " + (partMs[p] / 1000).toFixed(1) + " s" + (SD && SD.errors && SD.errors[p] ? "  (did not load)" : ""); }).join("\n");
 }
 function fetchParts(parts) {
   var gen = loadGen;
@@ -373,16 +376,16 @@ function fetchParts(parts) {
     return apiGet(q).then(function (j) {
       if (gen !== loadGen) return;
       var errs = j.errors || {}; delete j.errors;
-      Object.keys(j).forEach(function (x) { D[x] = j[x]; });
-      if (j.sessions) { delete D.events; delete D.codes; evCache = null; } else if (j.events) delete D.sessions;
-      Object.keys(errs).forEach(function (x) { D.errors[x] = errs[x]; });
+      Object.keys(j).forEach(function (x) { SD[x] = j[x]; });
+      if (j.sessions) { delete SD.events; delete SD.codes; evCache = null; } else if (j.events) delete SD.sessions;
+      Object.keys(errs).forEach(function (x) { SD.errors[x] = errs[x]; });
       partMs[p] = Date.now() - t0; got[p] = 1; ldDraw();
-      if (liveRender && D.tabs) softRender();
+      if (!PROJ && liveRender && SD.tabs) softRender();
     }, function (e) {
       if (gen !== loadGen) return;
       var m = String(e && e.message || e);
       if (m === "No access") throw e;
-      D.errors[p] = m; partMs[p] = Date.now() - t0; got[p] = 1; ldDraw();
+      SD.errors[p] = m; partMs[p] = Date.now() - t0; got[p] = 1; ldDraw();
     });
   }));
 }
@@ -390,30 +393,32 @@ function fetchParts(parts) {
 var CACHE_KEY = function () { return "studio_cache:" + (VIEW_AS || "OWN"); };
 var liveRender = false, savedAt = 0;
 function cacheRead() { try { var c = JSON.parse(localStorage.getItem(CACHE_KEY()) || "null"); return c && c.key === KEY && c.d && c.d.tabs ? c : null; } catch (e) { return null; } }
-function cacheWrite() { try { var d = {}; Object.keys(D).forEach(function (x) { if (x !== "errors") d[x] = D[x]; }); localStorage.setItem(CACHE_KEY(), JSON.stringify({ key: KEY, at: Date.now(), d: d })); } catch (e) {} }
+function cacheWrite() { try { var d = {}; Object.keys(SD).forEach(function (x) { if (x !== "errors") d[x] = SD[x]; }); localStorage.setItem(CACHE_KEY(), JSON.stringify({ key: KEY, at: Date.now(), d: d })); } catch (e) {} }
 function cacheDrop() { try { Object.keys(localStorage).forEach(function (x) { if (x.indexOf("studio_cache:") === 0) localStorage.removeItem(x); }); } catch (e) {} }
 function softRender() { _people = null; _unnamed = null; _pl = null; render(); }
 function load() {
-  if (!KEY) { askKey(""); return; }
+  if (!KEY) { if (!PROJ) askKey(""); return; }
   loadGen++; asked = {}; got = {}; partMs = {}; ldParts = [];
-  D = { errors: {} }; evCache = null; _people = null; _unnamed = null; _pl = null;
+  SD = { errors: {} }; if (!PROJ) D = SD; evCache = null; _people = null; _unnamed = null; _pl = null;
   var c = cacheRead(); liveRender = !!c; savedAt = c ? c.at : 0;
-  if (c) { Object.keys(c.d).forEach(function (x) { D[x] = c.d[x]; }); $("key-box").hidden = !KEY_LINK; render(); }
-  else $("status").textContent = "Loading...";
+  if (c) { Object.keys(c.d).forEach(function (x) { SD[x] = c.d[x]; }); if (!PROJ) { $("key-box").hidden = !KEY_LINK; render(); } }
+  else if (!PROJ) $("status").textContent = "Loading...";
   fetchParts(EAGER).then(function () {
-    if (!D.tabs) throw new Error(Object.keys(D.errors).map(function (x) { return D.errors[x]; })[0] || "no data");
-    $("key-box").hidden = !KEY_LINK; liveRender = true; softRender(); cacheWrite();
+    if (!SD.tabs) throw new Error(Object.keys(SD.errors).map(function (x) { return SD.errors[x]; })[0] || "no data");
+    liveRender = true; cacheWrite();
+    if (PROJ) return;
+    $("key-box").hidden = !KEY_LINK; softRender();
     if (!logged) { logged = true; var b = document.querySelector("#tabs button[data-tab='" + curTab + "']"); logUse(b ? b.textContent : curTab); }
   }).catch(function (e) {
     var m = String(e && e.message || e);
-    if (m === "No access") { $("ld").hidden = true; cacheDrop(); saveKey(""); askKey("This key does not open the panel."); return; }
-    $("status").textContent = "Could not load: " + m;
+    if (m === "No access") { $("ld").hidden = true; cacheDrop(); saveKey(""); if (!PROJ) askKey("This key does not open the panel."); return; }
+    if (!PROJ) $("status").textContent = "Could not load: " + m;
   });
 }
 function loadLazy(t) {
-  if (!LAZY[t] || !D || !D.tabs || LAZY[t].every(function (p) { return asked[p]; })) return;
+  if (PROJ || !LAZY[t] || !D || !D.tabs || LAZY[t].every(function (p) { return asked[p]; })) return;
   var gen = loadGen;
-  fetchParts(LAZY[t]).then(function () { if (gen !== loadGen) return; softRender(); cacheWrite(); }).catch(function () {});
+  fetchParts(LAZY[t]).then(function () { if (gen !== loadGen) return; if (!PROJ) softRender(); cacheWrite(); }).catch(function () {});
 }
 $("view-as").addEventListener("change", function (e) { VIEW_AS = e.target.value === "OWNER" ? "" : e.target.value; pickedBug = ""; load(); });
 $("viewbar-back").addEventListener("click", function () { VIEW_AS = ""; load(); });
@@ -421,9 +426,9 @@ function askKey(why) { $("status").textContent = why || "Enter your key."; $("ke
 $("key-go").addEventListener("click", function () { var k = $("key-in").value.trim(); if (!k) return; if (/^(github_pat_|ghp_)/.test(k)) { $("key-in").value = ""; ownEnter(k); return; } KEY_LINK = false; saveKey(k); load(); });
 $("key-in").addEventListener("keydown", function (e) { if (e.key === "Enter") $("key-go").click(); });
 function render() {
+  ownBar();
   document.querySelectorAll("#tabs button").forEach(function (b) { b.hidden = !topAllowed(b.dataset.tab); });
   document.querySelector("#tabs button[data-tab=play]").disabled = false;
-  ownBar();
   $("tabs").hidden = document.querySelectorAll("#tabs button:not([hidden])").length < 2;
   var errs = Object.keys(D.errors || {});
   $("hello").innerHTML = D.name ? "Hello <b style='color:" + personColor(D.name) + "'>" + esc(D.name) + "</b>" : "";
@@ -432,8 +437,9 @@ function render() {
   if (D.isOwner) { va.innerHTML = catOrder().map(function (c) { return "<option value='" + c + "'>VIEW AS " + c + "</option>"; }).join(""); va.value = D.viewAs || "OWNER"; }
   $("viewbar").hidden = !D.viewAs; $("viewbar-cat").textContent = D.viewAs || "";
   var fresh = !ldParts.some(function (p) { return !got[p]; });
-  $("status").textContent = (fresh ? "loaded " + new Date().toLocaleTimeString() : "saved view from " + hm(savedAt) + ", updating") + (errs.length ? ". Did not load: " + errs.join(", ") : "");
-  var t0 = curTab; if (DC_LINK && allowed("docs")) { t0 = "docs"; dcCur = DC_LINK; dcBase = -1; DC_LINK = ""; } if (TL_LINK && allowed("calendar")) { t0 = "calendar"; TL_LINK = false; } if (!t0) { try { t0 = localStorage.getItem("tab"); } catch (e) {} if (t0 === "play") t0 = ""; }
+  if (PROJ) $("status").textContent = "loaded " + new Date().toLocaleTimeString() + (errs.length ? ". Did not load: " + errs.join(", ") : "");
+  else $("status").textContent = (fresh ? "loaded " + new Date().toLocaleTimeString() : "saved view from " + hm(savedAt) + ", updating") + (errs.length ? ". Did not load: " + errs.join(", ") : "");
+  var t0 = curTab; if (DC_LINK && allowed("docs")) { t0 = "docs"; dcCur = DC_LINK; dcBase = -1; DC_LINK = ""; } if (TL_LINK && allowed("calendar")) { t0 = "calendar"; TL_LINK = false; } if (!t0) { try { t0 = localStorage.getItem(TAB_KEY()); } catch (e) {} if (t0 === "play") t0 = ""; }
   showTab(t0 || D.tabs[0]);
   if (allowed("changelog")) renderOverview();
   if (allowed("bugs")) renderBugs();
@@ -589,8 +595,9 @@ $("cn-board").addEventListener("drop", function (e) { e.preventDefault(); var co
 
 function renderTasks() {
   var msg = $("t-msg");
-  var tabs = [["pixel", "PIXEL FORMATION"], ["studio", "STUDIO"]].concat(ownProjects().map(function (p) { return [p.prefix, p.name]; }));
-  if (!tabs.some(function (x) { return x[0] === tpCur; })) tpCur = "pixel";
+  var tabs = PROJ ? [[OWN.man.hide.prefix, OWN.man.name]] : [["pixel", "PIXEL FORMATION"], ["studio", "STUDIO"]].concat(ownProjects().map(function (p) { return [p.prefix, p.name]; }));
+  if (!tabs.some(function (x) { return x[0] === tpCur; })) tpCur = tabs[0][0];
+  $("tp-tabs").hidden = tabs.length < 2;
   $("tp-tabs").innerHTML = tabs.map(function (x) { return "<button data-tp='" + esc(x[0]) + "' aria-selected='" + (x[0] === tpCur) + "'>" + esc(x[1]) + "</button>"; }).join("");
   var prj = tpCur, src = D.tasks;
   if (!src) { msg.hidden = false; msg.className = "msg"; msg.textContent = "The tasks did not load: " + ((D.errors && D.errors.tasks) || "no tasks yet"); $("t-t").innerHTML = ""; return; }
@@ -1450,14 +1457,14 @@ var MECH_ROW = { "SEA": "Sailing between landings - the boat, the wind and what 
 function renderMechanics() {
   var d = (D.playstats || {}).dev;
   if (!d || !d.version) { $("cl-mech").innerHTML = "<div class='muted'>Not loaded yet.</div>"; $("cl-mech2").innerHTML = $("cl-mech-leg").innerHTML = $("cl-mech-n").textContent = ""; return; }
-  $("cl-mech-n").textContent = "build " + d.version;
+  $("cl-mech-n").textContent = d.version === "NEXT BUILD" ? "next build" : "build " + d.version;
 
   var byMech = {};
   (D.tasks || []).forEach(function (t) { if (t.mech) (byMech[t.mech.toLowerCase()] = byMech[t.mech.toLowerCase()] || []).push(t.no); });
 
   var item = function (name, what) {
     var l = byMech[String(name).toLowerCase()] || [];
-    return [name, what + (D.tasks ? " · " + l.length : ""), l.length];
+    return [name, what + (Object.keys(byMech).length ? " · " + l.length : ""), l.length];
   };
   var row = function (name, items) { return [name, 0, items, null, MECH_ROW[name.toUpperCase()]]; };
   var game = (d.categories || []).map(function (k) { return row(k[0], k[1].map(function (m) { return item(m[0], m[1] + (m[2] ? ", since " + m[2] : "")); })); });
@@ -1469,7 +1476,7 @@ function renderMechanics() {
   });
   var plain = function (l) { return (l || []).map(function (x) { return item(x[0], x[1]); }); };
   var content = [row("Unit types", units), row("Heroes", plain(d.heroes)), row("Quests", plain(d.quests)), row("Cities", plain(d.cities)),
-    row("Dialogs", plain(d.dialogs))].filter(function (r) { return r[2].length; });
+    row("Dialogs", plain(d.dialogs))].concat((d.content || []).map(function (k) { return row(k[0], plain(k[1])); })).filter(function (r) { return r[2].length; });
   var max = 1;
   game.concat(content).forEach(function (r) { r[2].forEach(function (x) { max = Math.max(max, x[2]); }); });
   game.concat(content).forEach(function (r) { r[2].forEach(function (x) { x[2] = HEAT[Math.max(1, heatLvl(x[2], max))]; }); });
@@ -1865,7 +1872,7 @@ function docsPost(body) {
   body.k = KEY;
   return fetch(API, { method: "POST", body: JSON.stringify(body), credentials: "omit" }).then(function (r) { return r.text(); }).then(function (t) {
     if (t.indexOf("ERROR") === 0 || t === "NO") throw new Error(t.replace(/^ERROR\s*/, "") || "No access");
-    D.docs = JSON.parse(t).docs; cacheWrite();
+    SD.docs = JSON.parse(t).docs; cacheWrite();
   });
 }
 function dcSave() {
@@ -1921,7 +1928,7 @@ $("dc-reload").addEventListener("click", function () {
   if (dcDirty && !confirm("Drop the changes not saved?")) return;
   var q = { api: "data", k: KEY, part: "docs" }; if (VIEW_AS) q.as = VIEW_AS;
   dcDirty = false; dcBase = -1;
-  dcBusy(this, apiGet(q).then(function (j) { D.docs = j.docs || []; cacheWrite(); renderDocs(); }));
+  dcBusy(this, apiGet(q).then(function (j) { SD.docs = j.docs || []; cacheWrite(); renderDocs(); }));
 });
 $("dc-new").addEventListener("click", function () {
   var b = this, n = (prompt("Name of the new doc") || "").trim(); if (!n) return;
@@ -2107,7 +2114,7 @@ $("pf-code").addEventListener("input", function () {
 });
 $("pf-f").addEventListener("submit", function (ev) { ev.preventDefault(); pfTry($("pf-code").value); });
 
-var ownCur = "", ownDocCur = "", ownGot = {}, ownPage = "", ownHeads = [];
+var ownDocCur = "", ownGot = {}, ownPage = "", ownHeads = [];
 function ownSave() { try { if (OWN) localStorage.setItem("studio_own", JSON.stringify(OWN)); else localStorage.removeItem("studio_own"); } catch (e) {} }
 function ownAsk(path, raw) {
   return fetch("https://api.github.com/" + path, { credentials: "omit", cache: "no-store", headers: { Authorization: "Bearer " + OWN.key, Accept: "application/vnd.github." + (raw ? "raw+json" : "v3+json") } }).then(function (r) {
@@ -2126,77 +2133,85 @@ function ownEnter(key) {
     }, Promise.resolve(null));
   }).then(function (f) {
     if (!f) throw new Error("this key opens no repository with studio.json");
-    OWN.repo = f.repo; OWN.man = f.man; ownSave(); KEY_LINK = false; ownGot = {};
+    OWN.repo = f.repo; OWN.man = f.man; ownSave(); KEY_LINK = false; OD = null;
     if (location.hash === "#key") history.replaceState(null, "", location.pathname + location.search);
-    $("key-box").hidden = true; $("status").textContent = "";
-    if (D && D.tabs) render(); else ownBar();
-    showTab("own");
+    setProject("own");
   }).catch(function (e) { OWN = was; askKey("Not opened: " + (e && e.message || e)); });
 }
 function ownBar() {
-  var b = document.querySelector("#tabs button[data-tab=own]");
-  b.textContent = ownOk() ? OWN.man.name : ""; b.hidden = !ownOk();
-  if (ownOk()) $("tabs").hidden = false;
+  $("projs").hidden = !ownOk();
+  $("projs").innerHTML = ownOk() ? [["", "PIXEL FORMATION"], ["own", OWN.man.name]].map(function (p) { return "<button data-proj='" + p[0] + "' aria-pressed='" + (p[0] === PROJ) + "'>" + esc(p[1]) + "</button>"; }).join("") : "";
+  $("own-btns").innerHTML = PROJ ? OWN.man.tabs.filter(function (t) { return ownKind(t) !== t.kind; }).map(function (t) { return "<button data-tab='" + esc(ownKind(t)) + "' aria-selected='false'>" + esc(t.name) + "</button>"; }).join("") : "";
 }
-var ownTab = function () { return OWN.man.tabs.filter(function (x) { return x.name === ownCur; })[0] || OWN.man.tabs[0]; };
-function ownShow() {
-  var t = ownTab(), say = function (m) { $("own-msg").hidden = !m; $("own-msg").className = "msg"; $("own-msg").textContent = m; };
-  ownCur = t.name;
-  $("own-tabs").innerHTML = OWN.man.tabs.map(function (x) { return "<button data-own='" + esc(x.name) + "' aria-selected='" + (x === t) + "'>" + esc(x.name) + "</button>"; }).join("");
-  $("own-docs").hidden = t.kind !== "docs";
-  $("own-frame").hidden = t.kind !== "page";
-  $("own-bar").hidden = t.kind !== "tasks" && t.kind !== "bugs";
-  $("own-t").innerHTML = "";
-  say(ownGot[t.name] ? "" : "Loading...");
-  if (ownGot[t.name]) ownDraw();
-  Promise.all([ownFile("studio.json").then(function (r) { return r.json(); })].concat(t.files.map(function (f) { return ownFile(f).then(function (r) { return r.text(); }); }))).then(function (all) {
-    var man = all.shift();
-    return [man, all];
-  }).then(function (x) {
-    ownGot[t.name] = x[1];
-    if (JSON.stringify(x[0]) !== JSON.stringify(OWN.man)) { OWN.man = x[0]; ownSave(); ownGot = {}; ownBar(); if (curTab === "own") ownShow(); return; }
-    if (ownCur === t.name) { say(""); ownDraw(); }
-  }).catch(function (e) { if (ownCur === t.name) say("Could not load: " + (e && e.message || e)); });
+var ownKind = function (t) { return ["changelog", "bugs", "tasks"].indexOf(t.kind) >= 0 ? t.kind : "own:" + t.name; };
+$("projs").addEventListener("click", function (e) { var b = e.target.closest("button[data-proj]"); if (b && b.dataset.proj !== PROJ) dcThen(function () { setProject(b.dataset.proj); }); });
+function setProject(p) {
+  PROJ = p; curTab = ""; pickedBug = ""; chgOpen = ""; bldOpen = "";
+  try { localStorage.setItem("studio_project", p); } catch (e) {}
+  $("key-box").hidden = true;
+  if (p) { ownOpen(); return; }
+  D = SD;
+  if (D && D.tabs) softRender(); else { blank(); ownBar(); load(); }
 }
-function ownDraw() {
-  var t = ownTab(), got = ownGot[t.name], q = $("own-q").value.trim().toLowerCase();
-  if (!got) return;
+function blank() {
+  document.querySelectorAll("[data-pane]").forEach(function (x) { x.hidden = true; });
+  document.querySelectorAll("#tabs button").forEach(function (b) { b.hidden = true; });
+  $("hello").innerHTML = ""; $("view-as").hidden = $("viewbar").hidden = $("ld").hidden = true;
+}
+
+function ownOpen() {
+  if (OD) { D = OD; softRender(); return; }
+  D = { errors: {} }; blank(); ownBar(); $("status").textContent = "Loading...";
+  var key = OWN.key;
+  ownFile("studio.json").then(function (r) { return r.json(); }).then(function (man) {
+    OWN.man = man; ownSave(); ownGot = {};
+    var errors = {}, files = Array.from(new Set([].concat.apply([], man.tabs.map(function (t) { return t.files; }))));
+    return Promise.all(files.map(function (f) { return ownFile(f).then(function (r) { return r.text(); }).then(function (x) { ownGot[f] = x; }, function () { errors[f.split("/").pop()] = "did not load"; }); })).then(function () {
+      if (!OWN || OWN.key !== key) return;
+      OD = ownData(man, errors);
+      if (PROJ) { D = OD; softRender(); }
+    });
+  }).catch(function (e) { if (PROJ) $("status").textContent = "Could not load: " + (e && e.message || e); });
+}
+
+function ownData(man, errors) {
+  var of = function (kind) { return (man.tabs.filter(function (t) { return t.kind === kind; })[0] || { files: [] }).files.map(function (f) { return ownGot[f]; }); };
+  var cl = of("changelog"), bugs = of("bugs")[0], tasks = of("tasks")[0], me = SD && SD.name || "OWNER";
+  var d = { errors: errors, tabs: man.tabs.map(ownKind), name: SD && SD.name || "", people: [["CODE", "NICK"], ["me", me]] };
+  if (cl[0]) d.changelog = { text: cl[0] };
+  if (cl[1]) d.activity = JSON.parse(cl[1]).days;
+  if (tasks) d.tasks = JSON.parse(tasks).tasks;
+  if (bugs) {
+    var rows = JSON.parse(bugs).bugs, head = ["ID", "CODE"];
+    rows.forEach(function (r) { Object.keys(r).forEach(function (k) { if (head.indexOf(k) < 0) head.push(k); }); });
+    d.bugs = { values: [head].concat(rows.map(function (r) { return head.map(function (k) { return k === "CODE" ? "me" : r[k] == null ? "" : r[k]; }); })) };
+  }
+  if (cl[2] && man.mechanics) {
+    var t = JSON.parse(cl[2].slice(cl[2].indexOf("= {") + 2).trim().replace(/;$/, "")), rowsOf = function (l) { return (l || []).map(function (m) {
+      return [m.row, Object.keys(t[m.of] || {}).map(function (k) { return [(m.names && t[m.names] || {})[k] || t[m.of][k].name || k, ""]; })]; }); };
+    var ver = (cl[0] || "").match(/^## (\d\S*)/m);
+    d.playstats = { dev: { version: ver ? ver[1] : "NEXT BUILD", categories: rowsOf(man.mechanics.game), content: rowsOf(man.mechanics.content) } };
+  }
+  return d;
+}
+function ownDraw(name) {
+  var t = OWN.man.tabs.filter(function (x) { return x.name === name; })[0], got = t.files.map(function (f) { return ownGot[f]; }), miss = got.some(function (x) { return x == null; });
+  $("own-docs").hidden = miss || t.kind !== "docs"; $("own-frame").hidden = miss || t.kind !== "page";
+  $("own-msg").hidden = !miss; $("own-msg").textContent = miss ? "Did not load." : "";
+  if (miss) return;
   if (t.kind === "page") {
-    var look = got[0].split("STUDIO STYLE"), page = (look.length === 3 ? look[0] + "*/" + document.querySelector("style").textContent + "/*" + look[2] : got[0]).replace("<script>", function () { return "<script>" + got.slice(1).join("\n") + "<\/script><script>"; });
+    var look = got[0].split("STUDIO STYLE"), page = (look.length === 3 ? look[0] + "*/" + document.querySelector("style").textContent + "/*" + look[2] : got[0]).replace("<script>", function () { return "<script>var PART=" + JSON.stringify(t.part || "") + ";\n" + got.slice(1).join("\n") + "<\/script><script>"; });
     if (page === ownPage) return;
     ownPage = page;
     var f = document.createElement("iframe"); f.title = t.name; f.srcdoc = page; $("own-frame").replaceChildren(f);
     return;
   }
-  if (t.kind === "docs") {
-    var docs = t.files.map(function (f, i) { return got[i].indexOf("[page_title]") >= 0 ? ownBook(got[i]) : { name: f.split("/").pop().replace(/\.\w+$/, ""), html: ownText(got[i]) }; });
-    var d = docs.filter(function (x) { return x.name === ownDocCur; })[0] || docs[0];
-    if ($("own-doc").innerHTML !== d.html) $("own-doc").innerHTML = d.html;
-    ownHeads = dcNumber([].map.call($("own-doc").querySelectorAll("h1,h2,h3"), function (h) { return { level: +h.tagName[1], title: h.textContent.trim(), node: h }; }));
-    $("own-meta").textContent = d.name;
-    $("own-toc").innerHTML = docs.map(function (x) { return dcLinks(x.name, "", x === d, ownHeads); }).join("");
-    return;
-  }
-  var tasks = t.kind === "tasks", src = JSON.parse(got[0])[t.kind], sel = $("own-st");
-  if (sel.dataset.kind !== t.kind) {
-    sel.dataset.kind = t.kind;
-    sel.innerHTML = (tasks ? [["active", "OPEN + DOING"], ["doing", "DOING"], ["open", "OPEN"], ["done", "DONE"]] : [["", "ALL"], ["TO DO", "TO DO"], ["DONE", "DONE"], ["CONFIRMED", "CONFIRMED"]])
-      .map(function (o) { return "<option value='" + o[0] + "'>" + o[1] + "</option>"; }).join("");
-  }
-  var st = sel.value, list = src.filter(function (x) {
-    return (tasks ? (st === "active" ? x.state !== "done" : x.state === st) : !st || x.STATUS === st) && (!q || (tasks ? x.no + " " + x.title : x.ID + " " + x.DESCRIPTION).toLowerCase().indexOf(q) >= 0);
-  });
-  $("own-n").textContent = list.length + " OF " + src.length;
-  if (tasks) list.sort(function (a, b) { return (a.state === "doing" ? 0 : 1) - (b.state === "doing" ? 0 : 1) || parseFloat(b.no.slice(4)) - parseFloat(a.no.slice(4)); });
-  else list.sort(function (a, b) { return a.ID < b.ID ? 1 : -1; });
-  $("own-t").innerHTML = tasks ? taskGrid(list, "own") : grid([
-    ["#", function (b) { return "<b>" + esc(b.ID) + "</b>"; }],
-    ["Status", function (b) { return "<span class='chip " + (b.STATUS === "TO DO" ? "st-NEW" : b.STATUS === "DONE" ? "st-FIXED" : "st-CONFIRMED") + "'>" + esc(b.STATUS) + "</span>"; }],
-    ["Severity", function (b) { return esc(b.SEVERITY); }],
-    ["Bug", function (b) { return esc(b.DESCRIPTION); }],
-    ["Task", function (b) { return b.TASK ? "<b>" + esc(b.TASK) + "</b>" : ""; }],
-    ["Time", function (b) { return "<span class='muted'>" + esc(b.TIME) + "</span>"; }],
-  ], list);
+  var docs = t.files.map(function (f, i) { return got[i].indexOf("[page_title]") >= 0 ? ownBook(got[i]) : { name: f.split("/").pop().replace(/\.\w+$/, ""), html: ownText(got[i]) }; });
+  var d = docs.filter(function (x) { return x.name === ownDocCur; })[0] || docs[0];
+  if ($("own-doc").innerHTML !== d.html) $("own-doc").innerHTML = d.html;
+  ownHeads = dcNumber([].map.call($("own-doc").querySelectorAll("h1,h2,h3"), function (h) { return { level: +h.tagName[1], title: h.textContent.trim(), node: h }; }));
+  $("own-meta").textContent = d.name;
+  $("own-toc").innerHTML = docs.map(function (x) { return dcLinks(x.name, "", x === d, ownHeads); }).join("");
 }
 
 function ownText(text) {
@@ -2220,16 +2235,13 @@ function ownBook(text) {
   }).join("");
   return { name: name, html: html };
 }
-$("own-tabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-own]"); if (b) { ownCur = b.dataset.own; ownShow(); } });
 $("own-toc").addEventListener("click", function (e) {
   var a = e.target.closest("a"); if (!a) return;
-  if (a.dataset.doc != null) { ownDocCur = a.dataset.doc; ownDraw(); } else ownHeads[+a.dataset.h].node.scrollIntoView({ block: "start", behavior: "smooth" });
+  if (a.dataset.doc != null) { ownDocCur = a.dataset.doc; ownDraw(curTab.slice(4)); } else ownHeads[+a.dataset.h].node.scrollIntoView({ block: "start", behavior: "smooth" });
 });
-["own-q", "own-st"].forEach(function (id) { $(id).addEventListener("input", ownDraw); });
-$("own-t").addEventListener("click", function (e) { var r = e.target.closest("tr[data-task]"); if (!r) return; openTask[r.dataset.task] = !openTask[r.dataset.task]; ownDraw(); });
 
 load();
 ownBar();
+if (PROJ) ownOpen();
 if (KEY_LINK) askKey("");
-else if (ownOk() && (!D || !D.tabs)) showTab("own");
 </script></body></html>
