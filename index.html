@@ -319,7 +319,7 @@ function showTab(t) {
   try { localStorage.setItem(TAB_KEY(), t); } catch (e) {}
   if (t === "changelog" && D) { renderHeatmap(); renderMechanics(); }
   if (t === "players" && D) renderGameStats();
-  if (t === "tasks" && D.tasks) renderTasks();
+  if (t === "tasks" && SD && SD.tasks) renderTasks();
   if (t === "play") { pfOwnState(); pfTitle(); }
   if (/^own:/.test(t)) { ownDraw(t.slice(4)); return; }
   if (t === "collaborate") { showSt(stCur); STUDIO_SUB.forEach(function (s) { if (allowed(s)) loadLazy(s); }); }
@@ -374,15 +374,17 @@ function fetchParts(parts) {
   return Promise.all(parts.map(function (p) {
     var t0 = Date.now(), q = { api: "data", k: KEY, part: p }; if (VIEW_AS) q.as = VIEW_AS;
     if (p === "tasks") q.since = SD.taskAt || "";
+    if (p === "changelog" || p === "playstats") q.since = (SD[p] || {}).updated || "";
     return apiGet(q).then(function (j) {
       if (gen !== loadGen) return;
-      if (j.taskOpen) tasksMerge(j);
+      if (j.taskOpen) { tasksMerge(j); ownTake(j.ownMan); delete j.ownMan; }
       var errs = j.errors || {}; delete j.errors;
       Object.keys(j).forEach(function (x) { SD[x] = j[x]; });
       if (j.sessions) { delete SD.events; delete SD.codes; evCache = null; } else if (j.events) delete SD.sessions;
       Object.keys(errs).forEach(function (x) { SD.errors[x] = errs[x]; });
       partMs[p] = Date.now() - t0; got[p] = 1; ldDraw();
       if (!PROJ && liveRender && SD.tabs) softRender();
+      if (PROJ && p === "tasks" && OD) renderTasks();
     }, function (e) {
       if (gen !== loadGen) return;
       var m = String(e && e.message || e);
@@ -409,20 +411,20 @@ function tasksMerge(j) {
 }
 
 function fetchDone() {
-  if (PROJ || asked.done || !got.tasks) return;
+  if (asked.done || !got.tasks) return;
   var gen = loadGen, q = { api: "data", k: KEY, part: "tasks", since: SD.taskAt || "", done: SD.taskDoneAt || "0" }; if (VIEW_AS) q.as = VIEW_AS;
   asked.done = 1;
   apiGet(q).then(function (j) {
     if (gen !== loadGen) return;
     tasksMerge(j); SD.tasks = j.tasks; SD.taskAt = j.taskAt; SD.taskDoneAt = j.taskDoneAt; cacheWrite();
-    if (!PROJ) renderTasks();
-  }).catch(function (e) { if (gen === loadGen && !PROJ) $("status").textContent = "The done tasks did not load: " + (e && e.message || e); });
+    renderTasks();
+  }).catch(function (e) { if (gen === loadGen) $("status").textContent = "The done tasks did not load: " + (e && e.message || e); });
 }
 
 function fetchLines(t) {
   if (linesAsked[t.no]) return;
   linesAsked[t.no] = 1;
-  apiGet({ api: "task", k: KEY, no: t.no }).then(function (j) { delete linesAsked[t.no]; t.lines = j.lines; cacheWrite(); if (!PROJ) renderTasks(); }, function (e) { delete linesAsked[t.no]; if (!PROJ) $("status").textContent = "The lines did not load: " + (e && e.message || e); });
+  apiGet({ api: "task", k: KEY, no: t.no }).then(function (j) { delete linesAsked[t.no]; t.lines = j.lines; cacheWrite(); renderTasks(); }, function (e) { delete linesAsked[t.no]; $("status").textContent = "The lines did not load: " + (e && e.message || e); });
 }
 function softRender() { _people = null; _unnamed = null; _pl = null; render(); }
 function load() {
@@ -628,8 +630,8 @@ function renderTasks() {
   if (!tabs.some(function (x) { return x[0] === tpCur; })) tpCur = tabs[0][0];
   $("tp-tabs").hidden = tabs.length < 2;
   $("tp-tabs").innerHTML = tabs.map(function (x) { return "<button data-tp='" + esc(x[0]) + "' aria-selected='" + (x[0] === tpCur) + "'>" + esc(x[1]) + "</button>"; }).join("");
-  var prj = tpCur, src = D.tasks;
-  if (!src) { msg.hidden = false; msg.className = "msg"; msg.textContent = "The tasks did not load: " + ((D.errors && D.errors.tasks) || "no tasks yet"); $("t-t").innerHTML = ""; return; }
+  var prj = tpCur, src = SD && SD.tasks;
+  if (!src) { msg.hidden = false; msg.className = "msg"; msg.textContent = "The tasks did not load: " + ((SD && SD.errors && SD.errors.tasks) || "no tasks yet"); $("t-t").innerHTML = ""; return; }
   msg.hidden = true;
   var pre = prj === "pixel" ? "PFM" : prj === "studio" ? "STU" : prj;
   src = src.filter(function (t) { var p = t.no.slice(0, 3); return prj === "pixel" ? p === "PFM" && !!t.mech : prj === "studio" ? p === "STU" || (p === "PFM" && !t.mech) : p === pre; });
@@ -640,7 +642,7 @@ function renderTasks() {
   var list = src.filter(function (t) { return (st === "active" ? t.state !== "done" : st === "bug" ? (t.bugs || []).length > 0 : t.state === st) && (!cs.value || t.code === cs.value) && (!q || (t.no + " " + t.title).toLowerCase().indexOf(q) >= 0); })
     .sort(function (a, b) { return (a.state === "doing" ? 0 : 1) - (b.state === "doing" ? 0 : 1) || parseFloat(b.no.slice(4)) - parseFloat(a.no.slice(4)); });
   $("t-n").textContent = list.length + " OF " + src.length;
-  if (!PROJ) list.forEach(function (t) { if (openTask[prj + ":" + t.no] && !t.lines) fetchLines(t); });
+  list.forEach(function (t) { if (openTask[prj + ":" + t.no] && !t.lines) fetchLines(t); });
   $("t-t").innerHTML = taskGrid(list, prj);
 }
 function taskGrid(list, prj) {
@@ -1490,12 +1492,11 @@ function renderMechanics() {
   if (!d || !d.version) { $("cl-mech").innerHTML = "<div class='muted'>Not loaded yet.</div>"; $("cl-mech2").innerHTML = $("cl-mech-leg").innerHTML = $("cl-mech-n").textContent = ""; return; }
   $("cl-mech-n").textContent = d.version === "NEXT BUILD" ? "next build" : "build " + d.version;
 
-  var byMech = {};
-  (D.tasks || []).forEach(function (t) { if (t.mech) (byMech[t.mech.toLowerCase()] = byMech[t.mech.toLowerCase()] || []).push(t.no); });
+  var byMech = D.mechTasks || {};
 
   var item = function (name, what) {
-    var l = byMech[String(name).toLowerCase()] || [];
-    return [name, what + (Object.keys(byMech).length ? " · " + l.length : ""), l.length];
+    var l = byMech[String(name).toLowerCase()] || 0;
+    return [name, what + (Object.keys(byMech).length ? " · " + l : ""), l];
   };
   var row = function (name, items) { return [name, 0, items, null, MECH_ROW[name.toUpperCase()]]; };
   var game = (d.categories || []).map(function (k) { return row(k[0], k[1].map(function (m) { return item(m[0], m[1] + (m[2] ? ", since " + m[2] : "")); })); });
@@ -2190,30 +2191,41 @@ function blank() {
   $("hello").innerHTML = ""; $("view-as").hidden = $("viewbar").hidden = $("ld").hidden = true;
 }
 
+function ownTake(man) {
+  if (VIEW_AS) return;
+  if (!man) { OWN = null; OD = null; ownSave(); ownStore(null); if (PROJ) setProject(""); return; }
+  OWN = Object.assign(OWN || {}, { man: man }); ownSave(); ownBar();
+}
+
+function ownStore(c) { try { if (c) localStorage.setItem("studio_own_files", JSON.stringify(c)); else localStorage.removeItem("studio_own_files"); } catch (e) {} }
+function ownStored() { try { return JSON.parse(localStorage.getItem("studio_own_files") || "null"); } catch (e) { return null; } }
+
 function ownOpen() {
   if (OD) { D = OD; softRender(); return; }
   D = { errors: {} }; blank(); ownBar(); $("status").textContent = "Loading...";
-  var key = OWN.key;
-  ownFile("studio.json").then(function (r) { return r.json(); }).then(function (man) {
-    OWN.man = man; ownSave(); ownGot = {};
-    var errors = {}, files = Array.from(new Set([].concat.apply([], man.tabs.map(function (t) { return t.files; }))));
-    return Promise.all(files.map(function (f) { return ownFile(f).then(function (r) { return r.text(); }).then(function (x) { ownGot[f] = x; }, function () { errors[f.split("/").pop()] = "did not load"; }); })).then(function () {
-      if (!OWN || OWN.key !== key) return;
-      OD = ownData(man, errors);
-      if (PROJ) { D = OD; softRender(); }
-    });
+  var c = ownStored() || { at: "", files: {} }, key = KEY, bugs = null;
+  var show = function () {
+    ownGot = c.files; OWN.man = JSON.parse(c.files["studio.json"]); ownSave();
+    OD = ownData(OWN.man, {}, bugs);
+    if (PROJ) { D = OD; softRender(); }
+  };
+  if (c.at) show();
+  Promise.all([apiGet({ api: "data", k: KEY, part: "own", since: c.at }), apiGet({ api: "data", k: KEY, part: "engine" })]).then(function (j) {
+    if (KEY !== key || !OWN || !j[0].own) return;
+    Object.assign(c.files, j[0].own.files); c.at = j[0].own.at; bugs = j[1].engine.bugs;
+    if (!c.at) throw new Error("its files are not on the server yet");
+    ownStore(c); show();
   }).catch(function (e) { if (PROJ) $("status").textContent = "Could not load: " + (e && e.message || e); });
 }
 
-function ownData(man, errors) {
+function ownData(man, errors, bugs) {
   var of = function (kind) { return (man.tabs.filter(function (t) { return t.kind === kind; })[0] || { files: [] }).files.map(function (f) { return ownGot[f]; }); };
-  var cl = of("changelog"), bugs = of("bugs")[0], tasks = of("tasks")[0], me = SD && SD.name || "OWNER";
+  var cl = of("changelog"), me = SD && SD.name || "OWNER";
   var d = { errors: errors, tabs: man.tabs.map(ownKind), name: SD && SD.name || "", people: [["CODE", "NICK"], ["me", me]] };
   if (cl[0]) d.changelog = { text: cl[0] };
   if (cl[1]) d.activity = JSON.parse(cl[1]).days;
-  if (tasks) d.tasks = JSON.parse(tasks).tasks;
   if (bugs) {
-    var rows = JSON.parse(bugs).bugs, head = ["ID", "CODE"];
+    var rows = bugs, head = ["ID", "CODE"];
     rows.forEach(function (r) { Object.keys(r).forEach(function (k) { if (head.indexOf(k) < 0) head.push(k); }); });
     d.bugs = { values: [head].concat(rows.map(function (r) { return head.map(function (k) { return k === "CODE" ? "me" : r[k] == null ? "" : r[k]; }); })) };
   }
