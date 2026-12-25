@@ -373,8 +373,10 @@ function fetchParts(parts) {
   ldDraw();
   return Promise.all(parts.map(function (p) {
     var t0 = Date.now(), q = { api: "data", k: KEY, part: p }; if (VIEW_AS) q.as = VIEW_AS;
+    if (p === "tasks") q.since = SD.taskAt || "";
     return apiGet(q).then(function (j) {
       if (gen !== loadGen) return;
+      if (j.taskOpen) tasksMerge(j);
       var errs = j.errors || {}; delete j.errors;
       Object.keys(j).forEach(function (x) { SD[x] = j[x]; });
       if (j.sessions) { delete SD.events; delete SD.codes; evCache = null; } else if (j.events) delete SD.sessions;
@@ -395,6 +397,33 @@ var liveRender = false, savedAt = 0;
 function cacheRead() { try { var c = JSON.parse(localStorage.getItem(CACHE_KEY()) || "null"); return c && c.key === KEY && c.d && c.d.tabs ? c : null; } catch (e) { return null; } }
 function cacheWrite() { try { var d = {}; Object.keys(SD).forEach(function (x) { if (x !== "errors") d[x] = SD[x]; }); localStorage.setItem(CACHE_KEY(), JSON.stringify({ key: KEY, at: Date.now(), d: d })); } catch (e) {} }
 function cacheDrop() { try { Object.keys(localStorage).forEach(function (x) { if (x.indexOf("studio_cache:") === 0) localStorage.removeItem(x); }); } catch (e) {} }
+
+var linesAsked = {};
+function tasksMerge(j) {
+  var held = {}, open = {};
+  j.taskOpen.forEach(function (no) { open[no] = 1; });
+  if (SD.taskAt) SD.tasks.forEach(function (t) { if (t.state === "done" || open[t.no]) held[t.no] = t; });
+  j.tasks.forEach(function (t) { held[t.no] = t; });
+  j.tasks = Object.keys(held).map(function (no) { return held[no]; });
+  delete j.taskOpen;
+}
+
+function fetchDone() {
+  if (PROJ || asked.done || !got.tasks) return;
+  var gen = loadGen, q = { api: "data", k: KEY, part: "tasks", since: SD.taskAt || "", done: SD.taskDoneAt || "0" }; if (VIEW_AS) q.as = VIEW_AS;
+  asked.done = 1;
+  apiGet(q).then(function (j) {
+    if (gen !== loadGen) return;
+    tasksMerge(j); SD.tasks = j.tasks; SD.taskAt = j.taskAt; SD.taskDoneAt = j.taskDoneAt; cacheWrite();
+    if (!PROJ) renderTasks();
+  }).catch(function (e) { if (gen === loadGen && !PROJ) $("status").textContent = "The done tasks did not load: " + (e && e.message || e); });
+}
+
+function fetchLines(t) {
+  if (linesAsked[t.no]) return;
+  linesAsked[t.no] = 1;
+  apiGet({ api: "task", k: KEY, no: t.no }).then(function (j) { delete linesAsked[t.no]; t.lines = j.lines; cacheWrite(); if (!PROJ) renderTasks(); }, function (e) { delete linesAsked[t.no]; if (!PROJ) $("status").textContent = "The lines did not load: " + (e && e.message || e); });
+}
 function softRender() { _people = null; _unnamed = null; _pl = null; render(); }
 function load() {
   if (!KEY) { if (!PROJ) askKey(""); return; }
@@ -607,9 +636,11 @@ function renderTasks() {
   var cs = $("t-code"), kc = cs.value, codes = Array.from(new Set(src.map(function (t) { return t.code; }))).sort();
   cs.innerHTML = "<option value=''>ALL</option>" + codes.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join(""); cs.value = codes.indexOf(kc) >= 0 ? kc : "";
   var st = $("t-st").value, q = $("t-q").value.trim().toLowerCase();
+  if (st === "done" || st === "bug") fetchDone();
   var list = src.filter(function (t) { return (st === "active" ? t.state !== "done" : st === "bug" ? (t.bugs || []).length > 0 : t.state === st) && (!cs.value || t.code === cs.value) && (!q || (t.no + " " + t.title).toLowerCase().indexOf(q) >= 0); })
     .sort(function (a, b) { return (a.state === "doing" ? 0 : 1) - (b.state === "doing" ? 0 : 1) || parseFloat(b.no.slice(4)) - parseFloat(a.no.slice(4)); });
   $("t-n").textContent = list.length + " OF " + src.length;
+  if (!PROJ) list.forEach(function (t) { if (openTask[prj + ":" + t.no] && !t.lines) fetchLines(t); });
   $("t-t").innerHTML = taskGrid(list, prj);
 }
 function taskGrid(list, prj) {
@@ -618,7 +649,7 @@ function taskGrid(list, prj) {
     ["#", function (t) { return "<b>" + esc(t.no) + "</b>"; }],
     ["State", function (t) { return "<span class='chip " + (t.state === "doing" ? "st-IN_PROGRESS" : t.state === "done" ? "st-FIXED" : "st-NEW") + "'>" + t.state.toUpperCase() + "</span>"; }],
     ["Kind", function (t) { return esc(t.code); }],
-    ["Task", function (t) { return esc(t.title) + (openTask[key(t)] && t.lines.length ? "<pre>" + esc(t.lines.join("\n\n")) + "</pre>" : ""); }, function (t) { return "x" + (openTask[key(t)] ? " open" : ""); }],
+    ["Task", function (t) { return esc(t.title) + (openTask[key(t)] && t.lines && t.lines.length ? "<pre>" + esc(t.lines.join("\n\n")) + "</pre>" : ""); }, function (t) { return "x" + (openTask[key(t)] ? " open" : ""); }],
     ["Bugs", function (t) { return (t.bugs || []).map(function (b) { return "<span class='chip st-CONFIRMED'>" + esc(b) + "</span>"; }).join(" "); }],
     ["Session", function (t) { return "<span class='muted'>" + esc(t.session) + "</span>"; }],
   ], list.slice(0, 400), function (t) { return " class='click' data-task='" + esc(key(t)) + "'"; });
