@@ -121,9 +121,12 @@ details.fold>summary::before{content:"+";color:var(--dim);width:10px}details.fol
 .ai-world{position:absolute;left:0;top:0;transform-origin:0 0}.ai-world svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}.ai-world path{fill:none;stroke:var(--rose);stroke-width:2}
 .ai-world .card{position:absolute;width:300px;cursor:move;user-select:none;border-left-width:8px}.ai-world h2{display:flex;gap:8px}.ai-world h2 .sign{margin-left:auto;color:var(--dim)}
 .ai-world .up{color:var(--green)}.ai-world .down{color:var(--red)}.ai-world .pc{color:var(--amber)}
-.tr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-flow:dense;gap:8px;margin:6px 0 10px}.tr-grid.wide{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.tr-grid .card{align-content:start}
-.tr-grid h2{font-size:14px;letter-spacing:.06em}.tr-big{font:600 20px var(--head)}.tr-open{grid-column:1/-1;border:2px solid var(--cyan);background:var(--sunk);padding:8px 10px;overflow-x:auto;min-width:0}.tr-open table,.tr-t table{width:auto}.tr-open td,.tr-open th,.tr-t td,.tr-t th{padding:3px 12px 3px 4px}
-.tr-rates{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:4px}.tr-rates .muted{font-size:10.5px;line-height:1.2}[data-pane=ai] .up{color:var(--green)}[data-pane=ai] .down{color:var(--red)}.tr-t{overflow-x:auto}
+.tr-big{font:600 20px var(--head)}.tr-open{border:2px solid var(--line);background:var(--sunk);padding:8px 10px;overflow-x:auto;margin:2px 0 8px}.tr-open table,.tr-t table{width:auto}.tr-open td,.tr-open th,.tr-t td,.tr-t th{padding:3px 12px 3px 0}
+.tr-row{display:grid;grid-template-columns:190px minmax(80px,560px) 64px;gap:10px;align-items:center;padding:3px 6px;cursor:pointer}.tr-row:hover,.tr-row:focus-visible,.tr-row.on{background:var(--hover);outline:none}.tr-row .v{font:600 16px var(--head)}.tr-row.still{cursor:default}
+.tr-bar{position:relative;height:12px}.tr-bar i{position:absolute;top:0;height:12px;background:var(--amber)}.tr-bar i.win{background:var(--cyan)}.tr-bar i.lose{background:var(--red)}.tr-bar i.dim{opacity:.45}.tr-bar u{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--dim)}.tr-bar s{position:absolute;top:5px;height:2px;background:var(--fg)}
+#tr h3{margin:10px 0 2px 6px;font:600 12px var(--head);letter-spacing:.08em;color:var(--dim)}#tr,#tr-more{min-width:0}#tr h2{margin-top:22px}#tr>h2:first-child{margin-top:0}
+.tr-who{border-collapse:separate;border-spacing:2px;width:auto}.tr-who th,.tr-who td{border:0;padding:0}.tr-who td{width:38px;min-width:38px;height:26px;text-align:center;font-size:12px;color:var(--fg)}.tr-who td.self{background:var(--sunk)}.tr-who th{font-weight:400;font-size:12px;text-align:right;padding-right:6px;white-space:nowrap}.tr-who thead th{height:130px;vertical-align:bottom;padding:0 0 4px;text-align:left}.tr-who thead span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;width:38px;line-height:38px}
+.tr-who td:hover{outline:2px solid var(--fg)}.tr-rates{display:flex;flex-wrap:wrap;gap:4px 24px;margin:4px 0 6px}.tr-t{overflow-x:auto}.tr-t .up{color:var(--green)}@media(max-width:640px){.tr-row{grid-template-columns:120px minmax(60px,1fr) 48px}}
 .own-doc{border:2px solid var(--line);background:var(--panel);padding:12px 15px;overflow-wrap:anywhere}.own-doc h1{margin:0}.own-doc p{margin:.3em 0}
 </style><script src="desktop.js"></script>
 </head><body><div id="mx-tip" hidden></div><div class="wrap">
@@ -153,7 +156,7 @@ details.fold>summary::before{content:"+";color:var(--dim);width:10px}details.fol
 
 <section class="panel" data-pane="ai" hidden>
 <div id="ai-msg" class="msg" hidden></div><div id="tr"></div>
-<div id="tr-more" hidden><details class="fold"><summary>UNITS <span class="muted">what they carry and how they do</span></summary><div id="tr-units"></div></details>
+<div id="tr-more" hidden><details class="fold"><summary>HEROES</summary><div id="tr-heroes"></div></details>
 <details class="fold"><summary>WEAPONS</summary><div id="tr-weapons"></div></details>
 <details class="fold"><summary>LAST 50 BATTLES</summary><div class="tr-t" id="tr-fights"></div></details></div>
 <details class="fold" id="ai-tree"><summary>DECISION TREE</summary><div><div class="bar"><button id="ai-fold">COLLAPSE ALL</button></div><div class="ai-sheet" id="ai-sheet"><div class="ai-world" id="ai-world"></div></div></div></details>
@@ -681,33 +684,69 @@ function aiBuild() {
   aiStrings();
 }
 
-var trShown = "", trPick = "", unPick = "";
-function trTone(s) { return s.gain == null ? "muted" : s.gain - s.err > 0 ? "up" : s.gain + s.err < 0 ? "down" : "muted"; }
+var trShown = "", trPick = "", unPick = "", TR_LOW = .2, TR_HIGH = 4.5;
+var TR_STATE = [["SLAVES AND POOR", ["demos", "thrall"]], ["CITIZENS", ["polites"]], ["CELTIC CLANSMEN", ["clansman"]], ["ARISTOI", ["aristoi"]], ["CHIEFTAINS", ["chieftain"]]];
+function trTone(s) { return s.gain == null ? "muted" : s.err == null ? "dim" : s.gain - s.err > 0 ? "win" : s.gain + s.err < 0 ? "lose" : "dim"; }
 function trNum(n, unit) { return n == null ? "-" : Math.round(n * 10) / 10 + (unit || ""); }
 function trGain(s) { return s.gain == null ? "-" : (s.gain > 0 ? "+" : "") + trNum(s.gain); }
 function trShare(a, b) { return b ? Math.round(100 * a / b) + "%" : "-"; }
-function trOrder(m, all) {
-  var on = m.name === trPick, s = m.sits[0] || {}, pc = m.sits.some(function (x) { return x.from != null; });
-  return "<div class='card" + (on ? " on" : "") + "' data-order='" + esc(m.name) + "'><h2>" + esc(m.name) + "</h2><div class='tr-big " + trTone(s) + "'>" + trGain(s) + "</div><div class='muted'>" + (100 * m.used / all < 1 ? "&lt;1%" : trShare(m.used, all)) + " of orders</div></div>" +
-    (!on ? "" : "<div class='tr-open'><table><tr><th>WHO GAVE IT, WHEN</th><th>TIMES</th><th>GAIN</th><th>ERROR</th>" + (pc ? "<th>CHANCE NOW</th><th>AFTER TRAINING</th>" : "") + "</tr>" + m.sits.map(function (s) {
-      return "<tr><td>" + esc(s.name) + "</td><td class='num'>" + s.used + "</td><td class='num " + trTone(s) + "'>" + trGain(s) + "</td><td class='num muted'>" + trNum(s.err) + "</td><td class='num'>" + (s.from == null ? "" : trNum(s.from, "%")) + "</td><td class='num'>" + (s.to == null ? "" : trNum(s.to, "%")) + "</td></tr>";
+function trRow(attr, on, name, bar, value, title) {
+  return "<div class='tr-row" + (on ? " on" : "") + (attr ? "" : " still") + "' " + (attr ? attr + " tabindex='0' role='button' aria-expanded='" + on + "' " : "") + "title='" + esc(title) + "'><span>" + esc(name) + "</span><span class='tr-bar'>" + bar + "</span><span class='v'>" + value + "</span></div>";
+}
+
+function trPart(s, n) { return n == null ? "" : s.plus ? (n > 0 ? "+" : "") + trNum(n, "%") + " added" : trNum(Math.min(100, n), "%"); }
+function trOrder(m, all, far, trained) {
+  var on = m.name === trPick, s = m.sits[0] || {}, g = s.gain || 0, e = s.err || 0, pc = m.sits.some(function (x) { return x.from != null; }), at = function (v) { return 50 + 50 * Math.max(-1, Math.min(1, v / far)); };
+  var used = 100 * m.used / all < 1 ? "less than 1%" : trShare(m.used, all), span = function (a, b) { return "left:" + Math.min(at(a), at(b)) + "%;width:" + Math.abs(at(b) - at(a)) + "%"; };
+  return trRow("data-order='" + esc(m.name) + "'", on, m.name, "<i class='" + (trTone(s) === "dim" ? "dim " : "") + (g < 0 ? "lose" : "win") + "' style='" + span(0, g) + "'></i><u style='left:50%'></u><s style='" + span(g - e, g + e) + "'></s>", trGain(s), m.name + ", gain " + trGain(s) + ", error " + trNum(s.err) + ", " + used + " of orders") +
+    (!on ? "" : "<div class='tr-open'><div class='muted'>" + used + " of orders</div><table><tr><th>WHO GAVE IT, WHEN</th><th>TIMES</th><th>GAIN</th><th>ERROR</th>" + (pc ? "<th>CHANCE NOW</th>" + (trained ? "<th>TRAINING FOUND</th>" : "") : "") + "</tr>" + m.sits.map(function (s) {
+      return "<tr><td>" + esc(s.name) + "</td><td class='num'>" + s.used + "</td><td class='num'>" + trGain(s) + "</td><td class='num muted'>" + trNum(s.err) + "</td>" + (pc ? "<td class='num'>" + trPart(s, s.from) + "</td>" + (trained ? "<td class='num'>" + trPart(s, s.to) + "</td>" : "") : "") + "</tr>";
     }).join("") + "</table></div>");
 }
 var TR_SHIELD = { 0.75: "HEAVY", 0.5: "MEDIUM", 0.25: "LIGHT", 0: "NONE" };
 function trArm(a) { return esc(a.name) + (a.thrown ? " <span class='muted'>thrown</span>" : ""); }
-function trUnit(u) {
-  var g = u.gear, on = u.name === unPick, rate = u.lost ? u.kills / u.lost : null, arms = g ? g.arms : [];
-  var big = function (v, text, tone) { return "<div><div class='tr-big" + (tone ? " " + tone : "") + "'>" + v + "</div><div class='muted'>" + text + "</div></div>"; };
-  var blows = u.by ? u.by.reduce(function (n, b) { return n + b[0]; }, 0) : 0;
+function trGear(u) {
+  var g = u.gear, rate = u.lost ? u.kills / u.lost : null, arms = g ? g.arms : [], blows = u.by ? u.by.reduce(function (n, b) { return n + b[0]; }, 0) : 0;
+  var big = function (v, text) { return "<div><span class='tr-big'>" + v + "</span> <span class='muted'>" + text + "</span></div>"; };
   var flung = arms.filter(function (a) { return a.thrown; })[0], rows = u.by ? [[arms[0], u.by[0], "main"], [arms[1], u.by[1], "spare"], [flung || { name: "THROWN SPEAR" }, u.by[2], "thrown"]].filter(function (x) { return x[1][0]; }) : [];
-  return "<div class='card" + (on ? " on" : "") + "' data-unit='" + esc(u.name) + "'><h2>" + esc(g ? g.name : u.name) + "</h2>" + (!g ? "" :
-      "<div><span class='muted'>MAIN</span> " + trArm(arms[0]) + "</div><div><span class='muted'>SPARE</span> " + (arms[1] ? trArm(arms[1]) : "NONE") + "</div>" +
-      "<div><span class='muted'>SHIELD</span> " + g.shield.map(function (x) { return TR_SHIELD[x] || x; }).join(" or ") + " <span class='muted'>ARMOUR</span> " + Math.round(g.armor) + "</div>" +
+  return "<div class='tr-open'>" + (!g ? "" : "<div><span class='muted'>MAIN</span> " + (arms[0] ? trArm(arms[0]) : "NONE") + " <span class='muted'>SPARE</span> " + (arms[1] ? trArm(arms[1]) : "NONE") +
+      " <span class='muted'>SHIELD</span> " + g.shield.map(function (x) { return TR_SHIELD[x] || x; }).join(" or ") + " <span class='muted'>ARMOUR</span> " + Math.round(g.armor) + "</div>" +
       g.perks.map(function (p) { return "<div><span class='muted'>PERK</span> " + esc(p[1]) + "</div>"; }).join("")) +
-    "<div class='tr-rates'>" + big(trNum(rate), "KILLED FOR 1 LOST", rate == null ? "" : rate > 1 ? "up" : rate < 1 ? "down" : "") + big(trShare(u.hits, blows), "OF BLOWS WOUND") + big(trShare(u.lost, u.men), "OF MEN FALL") + "</div></div>" +
-    (!on ? "" : "<div class='tr-open'><table><tr><th>HOW HE FIGHTS</th><th>SHARE OF HIS BLOWS</th><th>WOUND</th><th>KILL</th></tr>" + rows.map(function (x) {
+    "<div class='tr-rates'>" + big(trNum(rate), "killed for 1 lost") + big(trShare(u.hits, blows), "of blows wound") + big(trShare(u.lost, u.men), "of men fall") + (flung && u.dry != null ? big(trShare(u.dry, u.men), "run out of ammunition") : "") + "</div>" +
+    (!rows.length ? "" : "<table><tr><th>HOW HE FIGHTS</th><th>SHARE OF HIS BLOWS</th><th>WOUND</th><th>KILL</th></tr>" + rows.map(function (x) {
       return "<tr><td>" + esc(x[0] ? x[0].name : x[2]) + " <span class='muted'>" + x[2] + "</span></td><td class='num'>" + trShare(x[1][0], blows) + "</td><td class='num'>" + trShare(x[1][1], x[1][0]) + "</td><td class='num'>" + trShare(x[1][2], x[1][0]) + "</td></tr>";
-    }).join("") + "</table>" + (flung ? "<div><span class='muted'>RAN OUT OF AMMUNITION</span> " + trShare(u.dry, u.men) + " of men</div>" : "") + "</div>");
+    }).join("") + "</table>") + "</div>";
+}
+function trWorth(w) { return w >= TR_HIGH ? "4.5+" : w <= TR_LOW ? "<0.2" : w.toFixed(1); }
+
+function trStrength(t, units) {
+  var s = t.strength, by = {}, n = s.units.length;
+  units.forEach(function (u) { by[u.name] = u; });
+  var list = s.units.map(function (name, a) { var sum = 0; s.worth[a].forEach(function (w, b) { if (b !== a) sum += Math.log(w); }); var u = by[name] || { name: name }; return { at: a, u: u, name: u.gear ? u.gear.name : name, state: u.gear ? u.gear.state : "", power: Math.exp(sum / (n - 1)) }; });
+  var one = list.filter(function (x) { return x.u.name === "13 UNIT SPEARMAN"; })[0];
+  if (one) { var base = one.power; list.forEach(function (x) { x.power /= base; }); }
+  var out = [], of = function (x) { for (var i = 0; i < TR_STATE.length; i++) if (TR_STATE[i][1].indexOf(x.state) >= 0) return i; return TR_STATE.length; };
+  list.sort(function (x, y) { return of(x) - of(y) || x.power - y.power; });
+  list.forEach(function (x) { var g = TR_STATE[of(x)] ? TR_STATE[of(x)][0] : "OTHERS", last = out[out.length - 1]; if (!last || last.name !== g) out.push(last = { name: g, units: [] }); last.units.push(x); });
+  return { groups: out, list: list, most: Math.max.apply(null, list.map(function (x) { return x.power; })) };
+}
+function trUnits(p) {
+  return "<h2>STRENGTH OF UNITS</h2><div class='muted'>How strong one man is on average against all the other units, the slave spearman = 1. Click a unit to see what he carries.</div>" + p.groups.map(function (g) {
+    return "<h3>" + g.name + "</h3>" + g.units.map(function (x) {
+      var on = x.u.name === unPick;
+      return trRow("data-unit='" + esc(x.u.name) + "'", on, x.name, "<i style='left:0;width:" + 100 * x.power / p.most + "%'></i>", x.power.toFixed(1), x.name + ", " + x.power.toFixed(1) + " times a slave spearman, on average against all the others") + (on ? trGear(x.u) : "");
+    }).join("");
+  }).join("");
+}
+function trWho(t, p) {
+  var W = t.strength.worth;
+  return "<h2>WHO BEATS WHOM</h2><div class='muted'>How many men of the top one man on the left is worth. Blue - the left one is stronger, red - he is weaker.</div><div class='tr-t'><table class='tr-who'><thead><tr><th></th>" + p.list.map(function (x) { return "<th><span>" + esc(x.name) + "</span></th>"; }).join("") + "</tr></thead><tbody>" + p.list.map(function (x) {
+    return "<tr><th>" + esc(x.name) + "</th>" + p.list.map(function (y) {
+      if (x === y) return "<td class='self'></td>";
+      var w = W[x.at][y.at], k = Math.round(Math.min(1, Math.abs(Math.log(w)) / Math.log(TR_HIGH)) * 55);
+      return "<td style='background:color-mix(in srgb,var(" + (w > 1 ? "--cyan" : "--red") + ") " + k + "%,var(--panel))' title='" + esc("One " + x.name + " is worth " + trWorth(w) + " of " + y.name) + "'>" + esc(trWorth(w)) + "</td>";
+    }).join("") + "</tr>";
+  }).join("") + "</tbody></table></div>";
 }
 function renderTrain() {
   var t = D.ai && D.ai.train, now = JSON.stringify([t || null, D.ai && D.ai.units || null, trPick, unPick]);
@@ -715,28 +754,41 @@ function renderTrain() {
   if (now === trShown) return;
   trShown = now;
   if (!t) { $("tr").innerHTML = ""; return; }
-  var all = t.mechanics.reduce(function (n, m) { return n + m.used; }, 0), gear = {}, rate = function (u) { return u.lost ? u.kills / u.lost : Infinity; };
+  var all = t.mechanics.reduce(function (n, m) { return n + m.used; }, 0), gear = {}, far = Math.max.apply(null, t.mechanics.map(function (m) { return Math.abs((m.sits[0] || {}).gain || 0); }).concat(1));
   (D.ai.units || []).forEach(function (g) { gear[g.type.replace(/_/g, " ")] = g; });
-  var units = t.units.map(function (u) { return Object.assign({ gear: gear[u.name] }, u); }).sort(function (a, b) { return rate(b) - rate(a); });
-  var group = function (title, of) { var l = units.filter(of); return l.length ? "<h2>" + title + "</h2><div class='tr-grid wide'>" + l.map(trUnit).join("") + "</div>" : ""; };
-  $("tr").innerHTML = "<h2>ORDERS</h2><div class='muted'>GAIN - how many more men in 100 the enemy loses than we do, against the same battle without the order. Green helps, red harms, grey is not certain. Click an order to see when.</div>" +
-    "<div class='tr-grid'>" + t.mechanics.slice().sort(function (a, b) { return b.used - a.used; }).map(function (m) { return trOrder(m, all); }).join("") + "</div>" +
-    "<div class='muted'>" + esc(t.stage) + ", " + t.battles + " battles, sent " + new Date(t.at).toLocaleTimeString() + "</div>";
-  $("tr-units").innerHTML = group("ELITE", function (u) { return u.gear && u.gear.elite; }) + group("PLAIN", function (u) { return !u.gear || !u.gear.elite; });
-  $("tr-weapons").innerHTML = "<div class='tr-grid'>" + t.weapons.slice().sort(function (a, b) { return b.kills / b.men - a.kills / a.men; }).map(function (w) {
-    return "<div class='card' style='cursor:default'><h2>" + esc(w.name) + "</h2><div><span class='tr-big'>" + trShare(w.hits, w.men) + "</span> <span class='muted'>of blows wound</span></div><div><span class='tr-big'>" + trShare(w.kills, w.men) + "</span> <span class='muted'>of blows kill</span></div></div>";
-  }).join("") + "</div>";
+  var units = t.units.map(function (u) { return Object.assign({ gear: gear[u.name] }, u); }), p = t.strength && trStrength(t, units);
+  var box = $("tr").querySelector(".tr-t"), left = box ? box.scrollLeft : 0, held = document.activeElement.closest("#tr .tr-row,#tr-heroes .tr-row"), key = held && [held.dataset.order, held.dataset.unit];
+  $("tr").innerHTML = (p ? trUnits(p) + trWho(t, p) : "") + "<h2>ORDERS</h2><div class='muted'>How many more men in 100 the enemy loses than we do, against the same battle without the order. Right helps, left harms, pale is not certain, the thin line is the error. Click an order to see when.</div>" +
+    t.mechanics.slice().sort(function (a, b) { return ((b.sits[0] || {}).gain || 0) - ((a.sits[0] || {}).gain || 0); }).map(function (m) { return trOrder(m, all, far, t.stage !== "ANALYSIS"); }).join("") +
+    "<div class='muted'>" + esc(t.stage) + ", " + t.battles + " battles, counted " + new Date(t.at).toLocaleString() + "</div>";
+  var heroes = units.filter(function (u) { return / HERO$/.test(u.name); }), rate = function (u) { return u.lost ? u.kills / u.lost : u.kills; }, most = Math.max.apply(null, heroes.map(rate).concat(1));
+  $("tr-heroes").innerHTML = "<div class='muted'>How many he kills for each time he falls. Click a hero to see what he carries.</div>" + heroes.sort(function (a, b) { return rate(b) - rate(a); }).map(function (u) {
+    var on = u.name === unPick, name = u.gear ? u.gear.name : u.name;
+    return trRow("data-unit='" + esc(u.name) + "'", on, name, "<i style='left:0;width:" + 100 * rate(u) / most + "%'></i>", trNum(rate(u)), name + ", " + trNum(rate(u)) + " killed for each time he falls") + (on ? trGear(u) : "");
+  }).join("");
+  $("tr-weapons").innerHTML = "<div class='muted'>Of 100 blows, how many wound. The bright part kills.</div>" + t.weapons.slice().sort(function (a, b) { return b.hits / b.men - a.hits / a.men; }).map(function (w) {
+    return trRow("", false, w.name.toUpperCase(), "<i class='dim' style='left:0;width:" + 100 * w.hits / w.men + "%'></i><i style='left:0;width:" + 100 * w.kills / w.men + "%'></i>", trShare(w.hits, w.men), w.name + ", " + trShare(w.hits, w.men) + " of blows wound, " + trShare(w.kills, w.men) + " kill");
+  }).join("");
   $("tr-fights").innerHTML = "<table><tr><th>LEFT</th><th>RIGHT</th><th>MEN</th><th>ALIVE</th><th>WON</th><th>SECONDS</th></tr>" + t.fights.map(function (f) {
     return "<tr><td class='" + (f.won === "LEFT" ? "up" : "") + "'>" + esc(f.left) + "</td><td class='" + (f.won === "RIGHT" ? "up" : "") + "'>" + esc(f.right) + "</td><td>" + f.men.join(" v ") + "</td><td>" + f.alive.join(" v ") + "</td><td>" + esc(f.won) + "</td><td class='num'>" + trNum(f.time) + "</td></tr>";
   }).join("") + "</table>";
+  box = $("tr").querySelector(".tr-t"); if (box) box.scrollLeft = left;
+  held = key && [].filter.call(document.querySelectorAll("[data-pane=ai] .tr-row"), function (e) { return e.dataset.order === key[0] && e.dataset.unit === key[1]; })[0];
+  if (held) held.focus({ preventScroll: true });
 }
-$("tr").addEventListener("click", function (ev) { var c = ev.target.closest("[data-order]"); if (!c) return; trPick = trPick === c.dataset.order ? "" : c.dataset.order; renderTrain(); });
-$("tr-units").addEventListener("click", function (ev) { var c = ev.target.closest("[data-unit]"); if (!c) return; unPick = unPick === c.dataset.unit ? "" : c.dataset.unit; renderTrain(); });
+function trOpen(ev) {
+  var c = ev.target.closest("[data-order],[data-unit]"), o = c && c.dataset.order, u = c && c.dataset.unit;
+  if (!c || (ev.type === "keydown" && ev.key !== "Enter" && ev.key !== " ")) return;
+  ev.preventDefault();
+  if (o) trPick = trPick === o ? "" : o; else unPick = unPick === u ? "" : u;
+  renderTrain();
+}
+["tr", "tr-heroes"].forEach(function (id) { $(id).addEventListener("click", trOpen); $(id).addEventListener("keydown", trOpen); });
 $("ai-tree").addEventListener("toggle", function () { renderAi(); });
 setInterval(function () {
-  if (curTab !== "ai" || document.hidden || PROJ || !D || !D.ai || !allowed("ai")) return;
+  if (curTab !== "ai" || document.hidden || PROJ || !D || !allowed("ai")) return;
   var gen = loadGen;
-  apiGet({ api: "data", k: KEY, part: "ai" }).then(function (j) { if (gen === loadGen && j.ai) { SD.ai = j.ai; renderAi(); } }).catch(function () {});
+  apiGet({ api: "data", k: KEY, part: "ai" }).then(function (j) { if (gen === loadGen && j.ai) { SD.ai = j.ai; delete SD.errors.ai; renderAi(); } }).catch(function () {});
 }, 30000);
 function renderAi() {
   renderTrain();
