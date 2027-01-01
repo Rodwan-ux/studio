@@ -117,6 +117,10 @@ details.fold>summary::before{content:"+";color:var(--dim);width:10px}details.fol
 .dc-main .dc-text blockquote{border-left:4px solid var(--plum);padding-left:10px;color:var(--dim)}.dc-main .dc-text img{image-rendering:pixelated;vertical-align:middle;margin:0 2px}
 .dc-main .dc-text a{color:var(--cyan)}.dc-main .ql-snow .ql-tooltip{background:var(--panel);color:var(--fg);border-color:var(--line);box-shadow:none}
 .own-frame iframe{display:block;width:100%;height:calc(100vh - 200px);min-height:480px;border:0}
+.ai-sheet{height:calc(100vh - 220px);min-height:480px;position:relative;overflow:hidden;cursor:grab;touch-action:none;background:var(--bg);border:2px solid var(--line)}.ai-sheet.pan{cursor:grabbing}
+.ai-world{position:absolute;left:0;top:0;transform-origin:0 0}.ai-world svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}.ai-world path{fill:none;stroke:var(--rose);stroke-width:2}
+.ai-world .card{position:absolute;width:300px;cursor:move;user-select:none;border-left-width:8px}.ai-world h2{display:flex;gap:8px}.ai-world h2 .sign{margin-left:auto;color:var(--dim)}
+.ai-world .up{color:var(--green)}.ai-world .down{color:var(--red)}.ai-world .pc{color:var(--amber)}
 .own-doc{border:2px solid var(--line);background:var(--panel);padding:12px 15px;overflow-wrap:anywhere}.own-doc h1{margin:0}.own-doc p{margin:.3em 0}
 </style><script src="desktop.js"></script>
 </head><body><div id="mx-tip" hidden></div><div class="wrap">
@@ -125,7 +129,7 @@ details.fold>summary::before{content:"+";color:var(--dim);width:10px}details.fol
 <div class="viewbar" id="viewbar" hidden>VIEWING AS <b id="viewbar-cat"></b><span class="muted">what this category sees; status changes are off</span><span class="spacer"></span><button id="viewbar-back">Back to owner</button></div>
 <div class="panel" id="key-box" hidden><div class="bar"><label for="key-in">Your key</label><input id="key-in" autocomplete="off" style="flex:1;min-width:220px" placeholder="KEY FROM THE PERSON WHO INVITED YOU"><button id="key-go">Open</button></div></div>
 <nav id="tabs">
-<button data-tab="changelog" aria-selected="false" hidden>CHANGELOG</button><button data-tab="players" aria-selected="false" hidden>PLAYERS</button><button data-tab="play" aria-selected="false" hidden disabled>PLAY</button><button data-tab="bugs" aria-selected="false" hidden>BUGS</button><button data-tab="conclusions" aria-selected="false" hidden>CONCLUSIONS</button><button data-tab="tasks" aria-selected="false" hidden>TASKS</button>
+<button data-tab="changelog" aria-selected="false" hidden>CHANGELOG</button><button data-tab="players" aria-selected="false" hidden>PLAYERS</button><button data-tab="play" aria-selected="false" hidden disabled>PLAY</button><button data-tab="bugs" aria-selected="false" hidden>BUGS</button><button data-tab="conclusions" aria-selected="false" hidden>CONCLUSIONS</button><button data-tab="tasks" aria-selected="false" hidden>TASKS</button><button data-tab="ai" aria-selected="false" hidden>AI</button>
 <button data-tab="people" aria-selected="false" hidden>PEOPLE</button><button data-tab="community" aria-selected="false" hidden>COMMUNITY</button>
 <button data-tab="collaborate" aria-selected="false" hidden>COLLABORATE</button><span id="own-btns" style="display:contents"></span></nav>
 
@@ -142,6 +146,11 @@ details.fold>summary::before{content:"+";color:var(--dim);width:10px}details.fol
 <label for="cn-src">Source</label><select id="cn-src"><option value="">ALL</option><option>REPORTED</option><option>TELEMETRY</option></select>
 <label for="cn-area">Area</label><select id="cn-area"></select></div>
 <div id="cn-msg" class="msg" hidden></div><div class="detail" id="cn-detail" hidden></div><div class="board two" id="cn-board"></div>
+</section>
+
+<section class="panel" data-pane="ai" hidden>
+<div class="bar"><button id="ai-fold">COLLAPSE ALL</button></div>
+<div id="ai-msg" class="msg" hidden></div><div class="ai-sheet" id="ai-sheet"><div class="ai-world" id="ai-world"></div></div>
 </section>
 
 <section class="panel" data-pane="tasks" hidden>
@@ -320,6 +329,7 @@ function showTab(t) {
   if (t === "changelog" && D) { renderHeatmap(); renderMechanics(); }
   if (t === "players" && D) renderGameStats();
   if (t === "tasks" && SD && SD.tasks) renderTasks();
+  if (t === "ai" && D.ai) renderAi();
   if (t === "play") { pfOwnState(); pfTitle(); }
   if (/^own:/.test(t)) { ownDraw(t.slice(4)); return; }
   if (t === "collaborate") { showSt(stCur); STUDIO_SUB.forEach(function (s) { if (allowed(s)) loadLazy(s); }); }
@@ -346,10 +356,10 @@ function showTel(t) { if ((t === "feedback" || t === "runs") && !owner()) t = "s
 $("tel-tabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-t]"); if (b) { showTel(b.dataset.t); logUse("PLAYERS / " + b.textContent); } });
 
 var EAGER = ["changelog", "tasks", "activity", "bugs", "codes", "events", "people", "team"];
-var LAZY = { people: ["panel", "packages"], players: ["feedback", "playstats"], changelog: ["playstats"], calendar: ["calendar", "schedule"], files: ["files"], community: ["players", "youtube"], play: ["playstats"], docs: ["docs"], backup: ["backups"], conclusions: ["conclusions"] };
+var LAZY = { people: ["panel", "packages"], players: ["feedback", "playstats"], changelog: ["playstats"], calendar: ["calendar", "schedule"], files: ["files"], community: ["players", "youtube"], play: ["playstats"], docs: ["docs"], backup: ["backups"], conclusions: ["conclusions"], ai: ["ai"] };
 var PART_LABEL = { changelog: "Reading the ship's log", tasks: "Sorting the orders", activity: "Counting the days at the forge", bugs: "Hunting bugs",
   codes: "Checking the passwords at the gate", events: "Unrolling the battle chronicles", people: "Counting the crew", team: "Calling the council",
-  feedback: "Opening the letters", panel: "Reading the visitors' book", calendar: "Asking the oracle", schedule: "Reading the plan", files: "Loading the cargo", players: "Listening to the crowd on X", youtube: "Reading the comments under the videos", backups: "Counting the copies in the vaults", conclusions: "Drawing the conclusions", docs: "Unrolling the scrolls", packages: "Opening the shares" };
+  feedback: "Opening the letters", panel: "Reading the visitors' book", calendar: "Asking the oracle", schedule: "Reading the plan", files: "Loading the cargo", players: "Listening to the crowd on X", youtube: "Reading the comments under the videos", backups: "Counting the copies in the vaults", conclusions: "Drawing the conclusions", ai: "Asking the commanders", docs: "Unrolling the scrolls", packages: "Opening the shares" };
 var loadGen = 0, asked = {}, got = {}, partMs = {}, ldParts = [];
 
 (function () {
@@ -485,6 +495,7 @@ function render() {
   if (allowed("docs") && (got.docs || D.docs)) renderDocs();
   if (allowed("backup") && (got.backups || D.backups)) renderBackups();
   if (allowed("conclusions") && (got.conclusions || D.conclusions)) renderConclusions();
+  if (allowed("ai") && (got.ai || D.ai)) renderAi();
 }
 
 var SEV = ["BLOCKER", "CRITICAL", "MAJOR", "MINOR"];
@@ -623,6 +634,76 @@ $("cn-board").addEventListener("dragstart", function (e) { var c = e.target.clos
 $("cn-board").addEventListener("dragover", function (e) { var col = e.target.closest(".col[data-col]"); if (!col || !cnDrag) return; e.preventDefault(); if (!col.classList.contains("drop")) { clearDrop(); col.classList.add("drop"); } });
 $("cn-board").addEventListener("drop", function (e) { e.preventDefault(); var col = e.target.closest(".col[data-col]"), id = cnDrag; cnDrag = ""; clearDrop(); if (col && id) moveCn(id, col.dataset.col); });
 ["cn-q", "cn-src", "cn-area"].forEach(function (id) { $(id).addEventListener("input", renderConclusions); });
+
+var aiOpen = {}, aiTiles = {}, aiTies = [], aiView = null, aiShown = "";
+var AI_GAP = 14, AI_FAR = 60, AI_WIDE = 300;
+function aiPc(n, plus) { return "<b class='" + (plus ? n < 0 ? "down" : "up" : "pc") + "'>" + (plus && n > 0 ? "+" : "") + n + "%</b>"; }
+
+function aiTree() {
+  return D.ai.kinds.map(function (k) {
+    return { head: esc(k.name), colour: k.rungs.length ? "var(--cyan)" : "var(--dim)",
+      body: "<div>" + esc(k.text) + "</div><div class='muted'>FORMATIONS: " + (k.used.map(esc).join(", ") || "none") + "</div>",
+      kids: k.rungs.map(function (r, i) {
+        return { head: (i + 1) + ". " + esc(r.order), colour: "var(--amber)", body: "<div><span class='muted'>WHEN</span> " + esc(r.when) + "</div><div><span class='muted'>" + (r.start === 100 ? "SURE" : "STARTS WITH") + "</span> " + aiPc(r.start) + "</div>",
+          kids: r.adds.map(function (a) { return { head: "", colour: a[1] < 0 ? "var(--red)" : "var(--green)", body: "<div>" + aiPc(a[1], true) + " " + esc(a[0]) + "</div>", kids: [] }; }) };
+      }) };
+  });
+}
+function aiLook() { $("ai-world").style.transform = "translate(" + aiView.x + "px," + aiView.y + "px) scale(" + aiView.z + ")"; }
+function aiPlace(id) { var b = aiTiles[id]; b.e.style.left = b.x + "px"; b.e.style.top = b.y + "px"; }
+function aiStrings() {
+  $("ai-lines").innerHTML = aiTies.map(function (t) {
+    var a = aiTiles[t[0]], b = aiTiles[t[1]], x = a.x + AI_WIDE, y = a.y + 18, z = b.y + 18, m = Math.max(40, (b.x - x) / 2);
+    return "<path d='M" + x + " " + y + " C" + (x + m) + " " + y + " " + (b.x - m) + " " + z + " " + b.x + " " + z + "'/>";
+  }).join("");
+}
+
+function aiShow(id, t, x, y) {
+  var e = document.createElement("div"), on = !!aiOpen[id];
+  e.className = "card"; e.dataset.ai = id; e.style.borderLeftColor = t.colour;
+  e.innerHTML = (t.head ? "<h2>" + t.head + (t.kids.length ? "<span class='sign'>" + (on ? "-" : "+") + "</span>" : "") + "</h2>" : "") + t.body;
+  $("ai-world").appendChild(e);
+  aiTiles[id] = { e: e, x: x, y: y, kids: t.kids.length }; aiPlace(id);
+  var at = y;
+  if (on) t.kids.forEach(function (k, i) { aiTies.push([id, id + "/" + i]); at = aiShow(id + "/" + i, k, x + AI_WIDE + AI_FAR, at) + AI_GAP; });
+  return Math.max(at - AI_GAP, y + e.offsetHeight);
+}
+function aiBuild() {
+  var at = 0;
+  $("ai-world").innerHTML = "<svg id='ai-lines'></svg>"; aiTiles = {}; aiTies = [];
+  aiTree().forEach(function (t, i) { at = aiShow(String(i), t, 0, at) + AI_GAP; });
+  aiStrings();
+}
+function renderAi() {
+  var msg = $("ai-msg"), err = D.errors && D.errors.ai, now = JSON.stringify(D.ai || null);
+  msg.hidden = !err && !!D.ai; msg.className = err ? "msg err" : "msg"; msg.textContent = err ? "AI did not load: " + err : "The game has not sent its AI yet.";
+  $("ai-sheet").hidden = !D.ai;
+  if (!D.ai || curTab !== "ai" || now === aiShown) return;
+  aiShown = now; aiBuild();
+  if (!aiView) { aiView = { x: 10, y: 10, z: 1 }; aiLook(); }
+}
+function aiFollow(ev, step, end) {
+  var x = ev.clientX, y = ev.clientY, go = function (m) { step(m.clientX - x, m.clientY - y); };
+  var stop = function () { removeEventListener("pointermove", go); removeEventListener("pointerup", stop); removeEventListener("pointercancel", stop); if (end) end(); };
+  addEventListener("pointermove", go); addEventListener("pointerup", stop); addEventListener("pointercancel", stop);
+}
+$("ai-sheet").addEventListener("pointerdown", function (ev) {
+  if (ev.button !== 0) return;
+  var c = ev.target.closest("[data-ai]"), b = c && aiTiles[c.dataset.ai], x = b ? b.x : aiView.x, y = b ? b.y : aiView.y;
+  if (b) { aiFollow(ev, function (dx, dy) { b.x = x + dx / aiView.z; b.y = y + dy / aiView.z; aiPlace(c.dataset.ai); aiStrings(); }); return; }
+  $("ai-sheet").classList.add("pan");
+  aiFollow(ev, function (dx, dy) { aiView.x = x + dx; aiView.y = y + dy; aiLook(); }, function () { $("ai-sheet").classList.remove("pan"); });
+});
+$("ai-sheet").addEventListener("dblclick", function (ev) {
+  var c = ev.target.closest("[data-ai]"); if (!c || !aiTiles[c.dataset.ai].kids) return;
+  aiOpen[c.dataset.ai] = !aiOpen[c.dataset.ai]; aiBuild();
+});
+$("ai-sheet").addEventListener("wheel", function (ev) {
+  ev.preventDefault();
+  var r = $("ai-sheet").getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top, z = Math.min(3, Math.max(.05, aiView.z * Math.exp(-ev.deltaY * .0012)));
+  aiView = { x: px - (px - aiView.x) * z / aiView.z, y: py - (py - aiView.y) * z / aiView.z, z: z }; aiLook();
+}, { passive: false });
+$("ai-fold").addEventListener("click", function () { if (!D.ai) return; aiOpen = {}; aiView = { x: 10, y: 10, z: 1 }; aiBuild(); aiLook(); });
 
 function renderTasks() {
   var msg = $("t-msg");
