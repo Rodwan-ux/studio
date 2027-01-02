@@ -120,6 +120,7 @@ details.fold>summary::before{content:"+";color:var(--dim);width:10px}details.fol
 .ai-sheet{height:calc(100vh - 220px);min-height:480px;position:relative;overflow:hidden;cursor:grab;touch-action:none;background:var(--bg);border:2px solid var(--line)}.ai-sheet.pan{cursor:grabbing}
 .ai-world{position:absolute;left:0;top:0;transform-origin:0 0}.ai-world svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}.ai-world path{fill:none;stroke:var(--rose);stroke-width:2}
 .ai-world .card{position:absolute;width:300px;cursor:move;user-select:none;border-left-width:8px}.ai-world h2{display:flex;gap:8px}.ai-world h2 .sign{margin-left:auto;color:var(--dim)}
+.ai-world svg.ai-men{position:static;display:block;margin:3px 0 6px}.ai-unit{display:flex;gap:8px;margin:5px 0}.ai-unit i{flex:0 0 12px;height:12px;margin-top:3px}
 .ai-world .up{color:var(--green)}.ai-world .down{color:var(--red)}.ai-world .pc{color:var(--amber)}
 .tr-big{font:600 20px var(--head)}.tr-open{border:2px solid var(--line);background:var(--sunk);padding:8px 10px;overflow-x:auto;margin:2px 0 8px}.tr-open table,.tr-t table{width:auto}.tr-open td,.tr-open th,.tr-t td,.tr-t th{padding:3px 12px 3px 0}
 .tr-row{display:grid;grid-template-columns:190px minmax(80px,560px) 64px;gap:10px;align-items:center;padding:3px 6px;cursor:pointer}.tr-row:hover,.tr-row:focus-visible,.tr-row.on{background:var(--hover);outline:none}.tr-row .v{font:600 16px var(--head)}.tr-row.still{cursor:default}
@@ -155,11 +156,12 @@ details.fold>summary::before{content:"+";color:var(--dim);width:10px}details.fol
 </section>
 
 <section class="panel" data-pane="ai" hidden>
-<div id="ai-msg" class="msg" hidden></div><div id="tr"></div>
+<div id="ai-msg" class="msg" hidden></div>
+<details class="fold" id="ai-tree" open><summary>WHO HAS WHAT</summary><div><div class="bar"><button id="ai-fold">COLLAPSE ALL</button></div><div class="ai-sheet" id="ai-sheet"><div class="ai-world" id="ai-world"></div></div></div></details>
+<div id="tr"></div>
 <div id="tr-more" hidden><details class="fold"><summary>HEROES</summary><div id="tr-heroes"></div></details>
 <details class="fold"><summary>WEAPONS</summary><div id="tr-weapons"></div></details>
 <details class="fold"><summary>LAST 50 BATTLES</summary><div class="tr-t" id="tr-fights"></div></details></div>
-<details class="fold" id="ai-tree"><summary>DECISION TREE</summary><div><div class="bar"><button id="ai-fold">COLLAPSE ALL</button></div><div class="ai-sheet" id="ai-sheet"><div class="ai-world" id="ai-world"></div></div></div></details>
 </section>
 
 <section class="panel" data-pane="tasks" hidden>
@@ -648,14 +650,40 @@ var aiOpen = {}, aiTiles = {}, aiTies = [], aiView = null, aiShown = "";
 var AI_GAP = 14, AI_FAR = 60, AI_WIDE = 300;
 function aiPc(n, plus) { return "<b class='" + (plus ? n < 0 ? "down" : "up" : "pc") + "'>" + (plus && n > 0 ? "+" : "") + n + "%</b>"; }
 
+var AI_MEN = ["var(--cyan)", "var(--violet)", "var(--green)"];
+function aiTone(b, i) { return / HERO$/.test(b.units[i].replace(/_/g, " ")) ? "var(--amber)" : AI_MEN[b.units.slice(0, i).filter(function (u) { return !/_HERO$/.test(u); }).length % 3]; }
+function aiBoard(b, second) {
+  var at = b.men.map(function (m) { return [m[0], m[second ? 3 : 1], m[second ? 4 : 2]]; }), xs = at.map(function (m) { return m[1]; }), ys = at.map(function (m) { return m[2]; });
+  var x = Math.min.apply(null, xs), y = Math.min.apply(null, ys), w = Math.max.apply(null, xs) - x + 1, h = Math.max.apply(null, ys) - y + 1, z = Math.min(10, 264 / w);
+  return "<svg class='ai-men' width='" + w * z + "' height='" + h * z + "' viewBox='0 0 " + w + " " + h + "'>" + at.map(function (m) { return "<rect x='" + (m[1] - x + .1) + "' y='" + (m[2] - y + .1) + "' width='.8' height='.8' style='fill:" + aiTone(b, m[0]) + "'/>"; }).join("") + "</svg>";
+}
+
+function aiUnits(b) {
+  return b.units.map(function (t, i) {
+    var u = (D.ai.units || []).filter(function (x) { return x.type === t; })[0], n = b.men.filter(function (m) { return m[0] === i; }).length;
+    return "<div class='ai-unit'><i style='background:" + aiTone(b, i) + "'></i><div><b>" + n + " " + esc(u ? u.name : t.replace(/_/g, " ")) + "</b>" + (!u ? "" : "<div class='muted'>" + u.arms.map(function (a) { return esc(a.name); }).join(", ") + "</div>" +
+      (u.perks.length ? u.perks.map(function (p) { return "<div title='" + esc(p[1]) + "'><span class='muted'>PERK</span> " + esc(p[0]) + "</div>"; }).join("") : "<div class='muted'>NO PERK</div>")) + "</div></div>";
+  }).join("");
+}
+function aiRungs(own) {
+  var k = D.ai.kinds.filter(function (x) { return x.name === own; })[0];
+  return !k ? [] : k.rungs.map(function (r, i) {
+    return { head: (i + 1) + ". " + esc(r.order), colour: "var(--amber)", body: "<div><span class='muted'>WHEN</span> " + esc(r.when) + "</div><div><span class='muted'>" + (r.start === 100 ? "SURE" : "STARTS WITH") + "</span> " + aiPc(r.start) + "</div>",
+      kids: r.adds.map(function (a) { return { head: "", colour: a[1] < 0 ? "var(--red)" : "var(--green)", body: "<div>" + aiPc(a[1], true) + " " + esc(a[0]) + "</div>", kids: [] }; }) };
+  });
+}
+
 function aiTree() {
-  return D.ai.kinds.map(function (k) {
-    return { head: esc(k.name), colour: k.rungs.length ? "var(--cyan)" : "var(--dim)",
-      body: "<div>" + esc(k.text) + "</div><div class='muted'>FORMATIONS: " + (k.used.map(esc).join(", ") || "none") + "</div>",
-      kids: k.rungs.map(function (r, i) {
-        return { head: (i + 1) + ". " + esc(r.order), colour: "var(--amber)", body: "<div><span class='muted'>WHEN</span> " + esc(r.when) + "</div><div><span class='muted'>" + (r.start === 100 ? "SURE" : "STARTS WITH") + "</span> " + aiPc(r.start) + "</div>",
-          kids: r.adds.map(function (a) { return { head: "", colour: a[1] < 0 ? "var(--red)" : "var(--green)", body: "<div>" + aiPc(a[1], true) + " " + esc(a[0]) + "</div>", kids: [] }; }) };
-      }) };
+  return (D.ai.heroes || []).map(function (h) {
+    var u = (D.ai.units || []).filter(function (x) { return x.type === h.hero; })[0], own = h.orders.filter(function (o) { return o.own; }).map(function (o) { return o.name; })[0];
+    return { head: esc(u ? u.name : h.hero || "NO HERO"), colour: own ? "var(--cyan)" : "var(--dim)",
+      body: "<div><span class='muted'>OWN ORDER</span> <b class='pc'>" + esc(own || "NONE") + "</b></div><div><span class='muted'>ORDERS</span> " + h.orders.filter(function (o) { return !o.own; }).map(function (o) { return "<span title='" + esc(o.text) + "'>" + esc(o.name) + "</span>"; }).join(", ") + "</div>" +
+        (u ? "<div><span class='muted'>PERK</span> " + (u.perks.map(function (p) { return "<span title='" + esc(p[1]) + "'>" + esc(p[0]) + "</span>"; }).join(", ") || "NONE") + "</div>" : "") + "<div class='muted'>FORMATIONS " + h.bands.length + "</div>",
+      kids: h.bands.map(function (b) {
+        var two = b.men.some(function (m) { return m[1] !== m[3] || m[2] !== m[4]; });
+        return { head: esc(b.name.replace(/_/g, " ")), colour: "var(--violet)", body: "<div><span class='muted'>FIGHTS WITH</span> <b class='pc'>" + esc(b.own) + "</b></div>" + aiUnits(b) +
+          "<div class='muted'>FIRST FORMATION</div>" + aiBoard(b, false) + "<div class='muted'>SECOND FORMATION" + (two ? "" : " THE SAME") + "</div>" + (two ? aiBoard(b, true) : ""), kids: b.own === (own || "COMMON") ? [] : aiRungs(b.own) };
+      }).concat([{ head: "HOW HE DECIDES", colour: "var(--amber)", body: "<div class='muted'>Asked from the top, the first that fits is taken by its percent." + (D.ai.net ? " Then the net, which learned from battles, sees the field and may give another of his orders." : "") + "</div>", kids: aiRungs(own || "COMMON") }]) };
   });
 }
 function aiLook() { $("ai-world").style.transform = "translate(" + aiView.x + "px," + aiView.y + "px) scale(" + aiView.z + ")"; }
@@ -792,7 +820,7 @@ setInterval(function () {
 }, 30000);
 function renderAi() {
   renderTrain();
-  var msg = $("ai-msg"), err = D.errors && D.errors.ai, now = JSON.stringify(D.ai && D.ai.kinds || null);
+  var msg = $("ai-msg"), err = D.errors && D.errors.ai, now = JSON.stringify(D.ai && [D.ai.kinds, D.ai.heroes, D.ai.units] || null);
   msg.hidden = !err && !!D.ai; msg.className = err ? "msg err" : "msg"; msg.textContent = err ? "AI did not load: " + err : "The game has not sent its AI yet.";
   $("ai-tree").hidden = !D.ai;
   if (!D.ai || curTab !== "ai" || !$("ai-tree").open || now === aiShown) return;
